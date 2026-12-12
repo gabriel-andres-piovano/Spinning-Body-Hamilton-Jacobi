@@ -20,6 +20,10 @@ BeginPackage["SpinningOrbit`"];
 
 
 (* ::Text:: *)
+(*UPDATE: added the fixed turning points gauge for nearly-equatorial orbits (KerrSpinOrbitCorrectionDHParEq). As for the other nearly-equatorial spin-gauges, the initial condition radius at \[Lambda]=0 is at the geodesic apoastron.*)
+
+
+(* ::Text:: *)
 (*PREREQUISITEs: none. The package is stand-alone.*)
 
 
@@ -33,6 +37,9 @@ KerrSpinOrbitCorrectionDHMapFC::usage = "KerrSpinOrbitCorrectionDHMapFC[a, p, e,
 
 
 KerrSpinOrbitCorrectionOrt::usage = "KerrSpinOrbitCorrectionOrt[a, p, e, x, nmax, kmax] calculates the linear corrections to the orbits for the orthogonal component of the spin.";
+
+
+KerrSpinOrbitCorrectionDHParEq::usage = "KerrSpinOrbitCorrectionDHParEq[a, p, e, x, nmax] calculates the linear corrections to the orbits in the fixed turning points spin-gauge for nearly equatorial orbits. nmax is the number of terms in the Fourier series.";
 
 
 KerrSpinOrbitCorrectionFFParEq::usage = "KerrSpinOrbitCorrectionFFParEq[a, p, e, x, nmax] calculates the linear corrections to the orbits in the fixed frequency spin-gauge for nearly equatorial orbits. nmax is the number of terms in the Fourier series.";
@@ -7101,6 +7108,94 @@ KerrSpinOrbitCorrectionOrt[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax_?
 
 (* ::Section::Closed:: *)
 (*Eccentric, equatorial orbits - parallel component of the spin*)
+
+
+(* ::Subsection::Closed:: *)
+(*Fixed turning points*)
+
+
+(* ::Text:: *)
+(*The initial condition radius at \[Lambda]=0 is at the geodesic apoastron, as for the other spin-gauges for nearly equatorial orbits (unlike KerrSpinOrbitCorrectionDHPar for generic orbits, which starts at the periastron).*)
+
+
+KerrSpinOrbitCorrectionDHParEq[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&)]:=Module[{EEg,Lzg,KKg,constmot,\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]\[Phi]g,r1spar,r2spar,\[Delta]EE,\[Delta]Lz,\[Delta]KK,\[Delta]constmot,\[CapitalUpsilon]ts,\[CapitalUpsilon]rs,\[CapitalUpsilon]\[Phi]s,stepsr,\[CapitalDelta]tspar,\[CapitalDelta]\[Phi]spar,\[Delta]rpar,
+	ExpniTable,\[Xi]rparcoeffeq,dtrgd\[Lambda]coeffeq,d\[Phi]rgd\[Lambda]coeffeq,wrlist,dtspard\[Lambda]coeffeq,d\[Phi]spard\[Lambda]coeffeq,\[CapitalDelta]trg,\[CapitalDelta]\[Phi]rg,dtspard\[Lambda],drspard\[Lambda],d\[Phi]spard\[Lambda]},
+	(* geodesic constants of motion *)
+	EEg=EEgfuneq[a,p,e,x];
+	Lzg=Lzgfuneq[a,p,e,x];
+	KKg=(Lzg-a EEg)^2;
+	constmot={EEg,Lzg,KKg};
+	
+	(* geodesic frequencies *)
+	\[CapitalUpsilon]tg=\[CapitalUpsilon]tgrfuneq[a,p,e,x]+\[CapitalUpsilon]tgzfuneq[a,p,e,x];
+	\[CapitalUpsilon]rg=\[CapitalUpsilon]rgfuneq[a,p,e,x];
+	\[CapitalUpsilon]\[Phi]g=\[CapitalUpsilon]\[Phi]grfuneq[a,p,e,x]+\[CapitalUpsilon]\[Phi]gzfuneq[a,p,e,x];
+	
+	(* spin correction constants of motion. The turning points are fixed: \[Delta]r1 = \[Delta]r2 = 0, i.e. \[Delta]p = \[Delta]e = 0. The functions of the FF spin-gauge are used with vanishing shifts of the turning points *)
+	{r1spar,r2spar}={0,0};
+	
+	\[Delta]EE=RealSign[x]*\[Delta]EEfunDHeq[a,p,e,x];
+	\[Delta]Lz=RealSign[x]*\[Delta]LzfunDHeq[a,p,e,x];
+	\[Delta]constmot={\[Delta]EE,\[Delta]Lz};
+	  
+	(* steps for numerical integration *)
+	stepsr=4*nmax;
+	(* matrices of discrete Fourier transform *)
+	ExpniTable=Table[N[Exp[2Pi*I*n*(i-1/2)/stepsr],Precision[{a,p,e,x}]],{n,-nmax,nmax},{i,1,stepsr}];
+	
+	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
+  
+	(* Fourier coeffients geodesic functions *)
+	dtrgd\[Lambda]coeffeq=VtrgcoeffICr1geq[nmax,a,p,e,x];	
+	d\[Phi]rgd\[Lambda]coeffeq=V\[Phi]rgcoeffICr1geq[nmax,a,p,e,x];
+	
+	Print["Calculating \!\(\*SubscriptBox[\(\[Xi]\), \(r\)]\) Fourier coefficients"];
+	\[Xi]rparcoeffeq=\[Delta]YroverYrgsparFFcoeffeq[nmax,a,p,e,x,{r1spar,r2spar}];
+	
+	(* spin correction radial and polar frequencies *)
+	\[CapitalUpsilon]rs=\[CapitalUpsilon]rg*\[Xi]rparcoeffeq[[nmax+1]];
+	Print["Calculating Fourier coefficients of \!\(\*SubscriptBox[\(dt\), \(s\)]\)/d\[Lambda]"];
+	dtspard\[Lambda]coeffeq=dtsparFFd\[Lambda]coefffuneq[nmax,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+	\[CapitalUpsilon]ts=dtspard\[Lambda]coeffeq[[nmax+1]];
+	Print["Calculating Fourier coefficients of \!\(\*SubscriptBox[\(d\[Phi]\), \(s\)]\)/d\[Lambda]"];
+	d\[Phi]spard\[Lambda]coeffeq=d\[Phi]sparFFd\[Lambda]coefffuneq[nmax,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+	\[CapitalUpsilon]\[Phi]s=d\[Phi]spard\[Lambda]coeffeq[[nmax+1]];
+	
+	\[CapitalDelta]trg[wr_]:=\[CapitalDelta]trgfun[wr,dtrgd\[Lambda]coeffeq,\[CapitalUpsilon]rg];
+	\[CapitalDelta]\[Phi]rg[wr_]:=\[CapitalDelta]\[Phi]rgfun[wr,d\[Phi]rgd\[Lambda]coeffeq,\[CapitalUpsilon]rg];
+	
+	\[CapitalDelta]tspar[wr_]:=\[CapitalDelta]spareq[wr,\[CapitalUpsilon]rg,\[CapitalUpsilon]rs,dtspard\[Lambda]coeffeq,dtrgd\[Lambda]coeffeq];
+	\[CapitalDelta]\[Phi]spar[wr_]:=\[CapitalDelta]spareq[wr,\[CapitalUpsilon]rg,\[CapitalUpsilon]rs,d\[Phi]spard\[Lambda]coeffeq,d\[Phi]rgd\[Lambda]coeffeq];
+	\[Delta]rpar[wr_]:=\[Delta]rsparFFfuneq[wr,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+	
+	dtspard\[Lambda][wr_]:=dtsparFFd\[Lambda]funeq[wr,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+	d\[Phi]spard\[Lambda][wr_]:=d\[Phi]sparFFd\[Lambda]funeq[wr,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+	drspard\[Lambda][wr_]:=drsparFFd\[Lambda]funeq[wr,a,p,e,x,{r1spar,r2spar},\[Xi]rparcoeffeq];
+					
+	<|
+	 "OrbitalElements"->{a,p,e,x},
+	 "Eg"->EEg,
+	 "Lzg"->Lzg,
+	 "Kg"->KKg,
+	 "Es"->\[Delta]EE,
+	 "Jzs"->\[Delta]Lz,
+	 "MinoFrequenciesGeo"->{\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]\[Phi]g},
+	 "BLFrequenciesGeo"->{\[CapitalUpsilon]rg/\[CapitalUpsilon]tg,\[CapitalUpsilon]\[Phi]g/\[CapitalUpsilon]tg},
+	 "MinoFrequenciesCorrection"->{\[CapitalUpsilon]ts,\[CapitalUpsilon]rs,\[CapitalUpsilon]\[Phi]s},
+	 "BLFrequenciesCorrection"->{\[CapitalUpsilon]rs/\[CapitalUpsilon]tg-\[CapitalUpsilon]rg/\[CapitalUpsilon]tg^2*\[CapitalUpsilon]ts,\[CapitalUpsilon]\[Phi]s/\[CapitalUpsilon]tg-\[CapitalUpsilon]\[Phi]g/\[CapitalUpsilon]tg^2*\[CapitalUpsilon]ts},
+	 (*Keys purely oscillatory part geodesic coordinate time and azimuthal trajectories*)
+	 "\[CapitalDelta]trg"->Function[{wr},\[CapitalDelta]trg[wr]],
+	 "\[CapitalDelta]\[Phi]rg"->Function[{wr},\[CapitalDelta]\[Phi]rg[wr]],
+	 (*Keys corrections trajectories*)
+	 "\[CapitalDelta]\[Delta]tpar"->Function[{wr},\[CapitalDelta]tspar[wr]],
+	 "\[Delta]rpar"->Function[{wr},\[Delta]rpar[wr]],
+	 "\[CapitalDelta]\[Delta]\[Phi]par"->Function[{wr},\[CapitalDelta]\[Phi]spar[wr]],
+	 (*Keys corrections velocities*)
+	 "\[Delta]vtpar"->Function[{wr},dtspard\[Lambda][wr]],
+	 "\[Delta]vrpar"->Function[{wr},drspard\[Lambda][wr]],
+	 "\[Delta]v\[Phi]par"->Function[{wr},d\[Phi]spard\[Lambda][wr]]
+	|>
+]
 
 
 (* ::Subsection::Closed:: *)

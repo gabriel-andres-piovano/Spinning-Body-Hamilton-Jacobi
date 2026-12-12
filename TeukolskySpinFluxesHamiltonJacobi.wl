@@ -72,6 +72,14 @@ BeginPackage["TeukolskySpinFluxes`",
 (*is the same as TeukolskySpinModeCorrectionFENearEq in the fixed frequency spin-gauge. It uses the trajectories computed by KerrSpinOrbitCorrectionFFParEq.*)
 
 
+(* ::ItemNumbered:: *)
+(*TeukolskySpinModeCorrectionDHNearEq*)
+
+
+(* ::Text:: *)
+(*is the same as TeukolskySpinModeCorrectionFENearEq in the fixed turning points spin-gauge. It uses the trajectories computed by KerrSpinOrbitCorrectionDHParEq.*)
+
+
 (* ::Text:: *)
 (*PREREQUISITEs: this package requires the following packages:*)
 (*- SpinOrbitsHamiltonJacobi*)
@@ -94,6 +102,7 @@ TeukolskySpinModeCorrectionOrtMinus::usage = "TeukolskySpinModeCorrectionOrtMinu
 
 TeukolskySpinModeCorrectionFENearEq::usage = "TeukolskySpinModeCorrectionFENearEq[l,m,n,orbitCorrection] calculates the linear correction to the fluxes and amplitudes in the fixed eccentricity spin-gauge for eccentric, nearly equatorial orbits (parallel component of the secondary spin). orbitCorrection is the output of KerrSpinOrbitCorrectionFEParEq. Only the k=0 polar mode contributes.";
 TeukolskySpinModeCorrectionFFNearEq::usage = "TeukolskySpinModeCorrectionFFNearEq[l,m,n,orbitCorrection] calculates the linear correction to the fluxes and amplitudes in the fixed frequency spin-gauge for eccentric, nearly equatorial orbits (parallel component of the secondary spin). orbitCorrection is the output of KerrSpinOrbitCorrectionFFParEq. Only the k=0 polar mode contributes.";
+TeukolskySpinModeCorrectionDHNearEq::usage = "TeukolskySpinModeCorrectionDHNearEq[l,m,n,orbitCorrection] calculates the linear correction to the fluxes and amplitudes in the fixed turning points spin-gauge for eccentric, nearly equatorial orbits (parallel component of the secondary spin). orbitCorrection is the output of KerrSpinOrbitCorrectionDHParEq. Only the k=0 polar mode contributes.";
 
 
 Begin["`Private`"];
@@ -2009,15 +2018,16 @@ If[stepsr<=steps\[Theta],
 
 
 (* ::Subsection::Closed:: *)
-(*Nearly equatorial - fixed eccentricity and fixed frequency*)
+(*Nearly equatorial - fixed eccentricity, fixed frequency and fixed turning points*)
 
 
 (* ::Text:: *)
-(*Simplified version of TeukolskySpinModeCorrectionDH for eccentric, nearly equatorial orbits and the parallel component of the secondary spin. The orbit stays in the equatorial plane (z = 0, \[Delta]z = 0, \[Delta]vz = 0), so the polar integration is trivial and only the k = 0 polar mode contributes. The input is the output of KerrSpinOrbitCorrectionFEParEq (FE spin-gauge) or KerrSpinOrbitCorrectionFFParEq (FF spin-gauge), which have the same keys and conventions. Since in the FE and FF spin-gauges the initial radius at \[Lambda]=0 is the geodesic apoastron, the radial geodesic is taken from the SpinOrbitsHamiltonJacobi package (rgICr1gfuneq) and the source is sampled over the full radial period, without exploiting symmetries of the corrections under wr -> 2\[Pi]-wr.*)
+(*Simplified version of TeukolskySpinModeCorrectionDH for eccentric, nearly equatorial orbits and the parallel component of the secondary spin. The orbit stays in the equatorial plane (z = 0, \[Delta]z = 0, \[Delta]vz = 0), so the polar integration is trivial and only the k = 0 polar mode contributes. The input is the output of KerrSpinOrbitCorrectionFEParEq (FE spin-gauge), KerrSpinOrbitCorrectionFFParEq (FF spin-gauge) or KerrSpinOrbitCorrectionDHParEq (DH spin-gauge), which have the same keys and conventions. Since in these spin-gauges the initial radius at \[Lambda]=0 is the geodesic apoastron, the radial geodesic is taken from the SpinOrbitsHamiltonJacobi package (rgICr1gfuneq) and the source is sampled over the full radial period, without exploiting symmetries of the corrections under wr -> 2\[Pi]-wr.*)
 
 
 TeukolskySpinModeCorrectionFENearEq[l_,m_,n_,orbitCorrection_]:=TeukolskySpinModeCorrectionNearEq[l,m,n,orbitCorrection];
 TeukolskySpinModeCorrectionFFNearEq[l_,m_,n_,orbitCorrection_]:=TeukolskySpinModeCorrectionNearEq[l,m,n,orbitCorrection];
+TeukolskySpinModeCorrectionDHNearEq[l_,m_,n_,orbitCorrection_]:=TeukolskySpinModeCorrectionNearEq[l,m,n,orbitCorrection];
 
 
 TeukolskySpinModeCorrectionNearEq[l_,m_,n_,orbitCorrection_]:=Module[{a,p,e,x,h1,h2,En,Lz,Kc,En1,Lz1,\[CapitalOmega]r,\[CapitalOmega]\[Phi],\[CapitalOmega]r1,\[CapitalOmega]\[Phi]1,rg,\[CapitalGamma],\[CapitalGamma]1,\[Omega],\[Omega]1,
@@ -2173,7 +2183,7 @@ TeukolskySpinModeCorrectionNearEq[l_,m_,n_,orbitCorrection_]:=Module[{a,p,e,x,h1
     S\[Theta]mb = Smmb/(Sqrt[2]*\[Zeta]);
 
     rp1  = \[Delta]rpar[[iwr]]; (* Corrections to the radial coordinate and velocity at the two mirror points. \[Delta]z = \[Delta]vz = 0 *)
-    Urp1 = -\[Delta]Vrpar[[iwr]]; (* The key "\[Delta]vrpar" of the FE and FF orbits follows the sign convention of orbits starting at periastron. Since these orbits start at apoastron, the correction to dr/d\[Lambda] is -"\[Delta]vrpar" (equivalent to the factor Exp[I wr0] with wr0 = \[Pi] in WASP, https://github.com/gabriel-andres-piovano/WASP) *)
+    Urp1 = -\[Delta]Vrpar[[iwr]]; (* The key "\[Delta]vrpar" of the FE, FF and DH nearly equatorial orbits follows the sign convention of orbits starting at periastron. Since these orbits start at apoastron, the correction to dr/d\[Lambda] is -"\[Delta]vrpar" (equivalent to the factor Exp[I wr0] with wr0 = \[Pi] in WASP, https://github.com/gabriel-andres-piovano/WASP) *)
     \[CapitalSigma]1 = 2*rp*rp1; (* Linear correction to \[CapitalSigma] *)
 
     exp1 = I*((\[Omega]*\[CapitalDelta]tspar[[iwr]]-m*\[CapitalDelta]\[Phi]spar[[iwr]])+\[Omega]1*\[CapitalDelta]trglist[[iwr]]);(* Linear parts of the exponential terms with \[CapitalDelta]t and \[CapitalDelta]\[Phi] *)
