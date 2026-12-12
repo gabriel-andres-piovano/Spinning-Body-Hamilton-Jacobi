@@ -53,6 +53,18 @@ BeginPackage["TeukolskySpinFluxes`",
 
 
 (* ::Text:: *)
+(*The function*)
+
+
+(* ::ItemNumbered:: *)
+(*TeukolskySpinModeCorrectionFENearEq*)
+
+
+(* ::Text:: *)
+(*is a simplified version of TeukolskySpinModeCorrectionDH for eccentric, nearly equatorial orbits in the fixed eccentricity spin-gauge. It uses the trajectories computed by KerrSpinOrbitCorrectionFEParEq.*)
+
+
+(* ::Text:: *)
 (*PREREQUISITEs: this package requires the following packages:*)
 (*- SpinOrbitsHamiltonJacobi*)
 (*- mod_SpinWeightedSpheroidalHarmonics2 (which can be found in the folder of the same name)*)
@@ -70,6 +82,9 @@ TeukolskySpinModeCorrectionOrtPlus::usage = "TeukolskySpinModeCorrectionOrtPlus[
 
 
 TeukolskySpinModeCorrectionOrtMinus::usage = "TeukolskySpinModeCorrectionOrtMinus[l,m,n,k,orbitCorrection] calculates the corrections to amplitudes due to the orthogonal component of the secondary spin for the -1 precession mode.";
+
+
+TeukolskySpinModeCorrectionFENearEq::usage = "TeukolskySpinModeCorrectionFENearEq[l,m,n,orbitCorrection] calculates the linear correction to the fluxes and amplitudes in the fixed eccentricity spin-gauge for eccentric, nearly equatorial orbits (parallel component of the secondary spin). orbitCorrection is the output of KerrSpinOrbitCorrectionFEParEq. Only the k=0 polar mode contributes.";
 
 
 Begin["`Private`"];
@@ -1976,6 +1991,271 @@ If[stepsr<=steps\[Theta],
     |>,
     "stepsr"->stepsr,
     "steps\[Theta]"->steps\[Theta]
+  ]
+]
+
+
+(* ::Section::Closed:: *)
+(*Spin corrections to the amplitudes and fluxes - eccentric, nearly equatorial orbits*)
+
+
+(* ::Subsection::Closed:: *)
+(*Nearly equatorial - fixed eccentricity*)
+
+
+(* ::Text:: *)
+(*Simplified version of TeukolskySpinModeCorrectionDH for eccentric, nearly equatorial orbits and the parallel component of the secondary spin. The orbit stays in the equatorial plane (z = 0, \[Delta]z = 0, \[Delta]vz = 0), so the polar integration is trivial and only the k = 0 polar mode contributes. The input is the output of KerrSpinOrbitCorrectionFEParEq. Since in the FE spin-gauge the initial radius at \[Lambda]=0 is the geodesic apoastron, the radial geodesic is taken from the SpinOrbitsHamiltonJacobi package (rgICr1gfuneq) and the source is sampled over the full radial period, without exploiting symmetries of the corrections under wr -> 2\[Pi]-wr.*)
+
+
+TeukolskySpinModeCorrectionFENearEq[l_,m_,n_,orbitCorrection_]:=Module[{a,p,e,x,h1,h2,En,Lz,Kc,En1,Lz1,\[CapitalOmega]r,\[CapitalOmega]\[Phi],\[CapitalOmega]r1,\[CapitalOmega]\[Phi]1,rg,\[CapitalGamma],\[CapitalGamma]1,\[Omega],\[Omega]1,
+    SWSH,SWSHS,R,\[Lambda],\[Lambda]1,\[ScriptCapitalC]2,\[ScriptCapitalC]21,rplus,P,\[Epsilon],\[Alpha],\[Alpha]1,W,W1,sumPlus0,sumMinus0,sumPlus1,sumMinus1,stepsr,prec,
+    ir,wrlist,iwr,wrsub,rp,zp,sin\[Theta]p,Ur,expr,\[CapitalDelta],d\[CapitalDelta],K,K1,dK,dK1,V,V1,dV,RInrp,dRInrp,ddRInrp,RInrp1,dRInrp1,ddRInrp1,dddRInrp,
+    RUprp,dRUprp,ddRUprp,RUprp1,dRUprp1,ddRUprp1,dddRUprp,S,S1,L2S,L2S1,L1L2S,L1L2S1,dSd\[Theta],dS1d\[Theta],d2Sd\[Theta]2,d2S1d\[Theta]2,d3Sd\[Theta]3,dL2Sd\[Theta],dL1L2Sd\[Theta],\[Zeta],\[Zeta]bar,\[CapitalSigma],
+    fnn0,fnmb0,fnmb1,fmbmb0,fmbmb1,fmbmb2,fnn01,fnmb01,fnmb11,fmbmb01,fmbmb11,fmbmb21,dfnn0dr,dfnmb0dr,dfnmb1dr,dfmbmb0dr,dfmbmb1dr,dfmbmb2dr,
+    dfnn0d\[Theta],dfnmb0d\[Theta],dfnmb1d\[Theta],dfmbmb0d\[Theta],dfmbmb1d\[Theta],dfmbmb2d\[Theta],vl,vn,vm,vmb,Sln,Slmb,Snm,Snmb,Smmb,Cmnn,Cmnmb,Cmmbmb,rho,beta,pi,alpha,mu,gamma,tau,
+    Scd\[Gamma]ndc,Scd\[Gamma]mbdc,Cdnn,Cdnmb,Cdmbmb,St\[Phi]n,St\[Phi]mb,Srn,Srmb,S\[Theta]n,S\[Theta]mb,rp1,Urp1,\[CapitalSigma]1,exp1,vn1,vmb1,Ann0S,Annt\[Phi]S,AnnrS,Ann\[Theta]S,Anmb0S,Anmbt\[Phi]S,
+    AnmbrS,Anmb\[Theta]S,Ambmb0S,Ambmbt\[Phi]S,AmbmbrS,Ambmb\[Theta]S,CPlus0,CMinus0,CPlus1,CMinus1,\[CapitalDelta]trglist,\[CapitalDelta]\[Phi]rglist,\[CapitalDelta]tspar,\[Delta]rpar,\[Delta]Vrpar,\[CapitalDelta]\[Phi]spar,A2g,A1g,A0g,A2par,A1par,A0par,B3par,B2par,B1par},
+
+  {a,p,e,x}=orbitCorrection["OrbitalElements"];
+  prec=Precision[{a,p,e,x}];
+
+  En = orbitCorrection["Eg"]; (* Geodesic constants of motion. For equatorial orbits Kc = (Lz - a En)^2 *)
+  Lz = orbitCorrection["Lzg"];
+  Kc = orbitCorrection["Kg"];
+
+  En1 = orbitCorrection["Es"]; (* Linear corrections to the constants of motion. These terms only appears in the projections to the Kinnersley tetrad of the velocity vn1 and vmb1*)
+  Lz1 = orbitCorrection["Jzs"];
+
+  (*Same functions as in TeukolskySpinModeCorrectionDH, evaluated at z=0. The term proportional to h3 vanishes in the equatorial plane since Uz=0*)
+  h1[r_]:=Sqrt[Kc]/r^3;
+  h2[r_]:=1/(Sqrt[Kc] r^6) (-En Lz r^6-2 a^2 En Lz r^4+a r^3 (Lz^2 r-Kc-Kc r+r^3 (En^2))+a^3 (En^2 r^4));
+
+  {\[CapitalOmega]r,\[CapitalOmega]\[Phi]} = orbitCorrection["BLFrequenciesGeo"]; (* Geodesic BL frequencies *)
+  {\[CapitalOmega]r1,\[CapitalOmega]\[Phi]1} = orbitCorrection["BLFrequenciesCorrection"]; (* Linear corrections to the frequencies *)
+
+  rg[wr_] := SpinningOrbit`Private`rgICr1gfuneq[wr,a,p,e,x]; (* Geodesic radial trajectory, with rg(0) = p/(1-e) (apoastron) *)
+
+  \[CapitalGamma]  = orbitCorrection["MinoFrequenciesGeo"][[1]]; (* Geodesic average rate of change of BL time in Mino time and the linear correction *)
+  \[CapitalGamma]1 = orbitCorrection["MinoFrequenciesCorrection"][[1]];
+  \[Omega]  = m*\[CapitalOmega]\[Phi] + n*\[CapitalOmega]r; (* Geodesic frequency and the linear correction (k = 0) *)
+  \[Omega]1 = m*\[CapitalOmega]\[Phi]1 + n*\[CapitalOmega]r1;
+
+  {\[Lambda],\[Lambda]1,SWSH,SWSHS}=angpar[-2,l,m,a,SetPrecision[\[Omega],48],SetPrecision[\[Omega]1,48]]; (* Polar and radial functions and the eigenvalue for geodesic frequency and linear corrections *)
+  R = RCorrection[-2,l,m,a,\[Omega],\[Omega]1,\[Lambda],\[Lambda]1,e,p];
+  \[ScriptCapitalC]2 = ((\[Lambda]+2)^2+4a*\[Omega](m-a*\[Omega]))*(\[Lambda]^2+36a*\[Omega](m-a*\[Omega]))-(2\[Lambda]+3)*(48a*\[Omega](m-2a*\[Omega]))+144*\[Omega]^2*(1-a^2); (*  TS constant *)
+  \[ScriptCapitalC]21 = 4 \[Lambda]^3 \[Lambda]1+4 \[Lambda]^2 (3 \[Lambda]1+10 a (m-2 a \[Omega]) \[Omega]1)+8 \[Lambda] (\[Lambda]1 (1+10 a m \[Omega]-10 a^2 \[Omega]^2)+6 a (m+2 a \[Omega]) \[Omega]1) +
+        48 \[Omega] (a m \[Lambda]1+6 \[Omega]1-18 a^3 m \[Omega] \[Omega]1+12 a^4 \[Omega]^2 \[Omega]1+a^2 (\[Lambda]1 \[Omega]+6 m^2 \[Omega]1));  (* linear part of the TS constant *)
+  rplus = 1+Sqrt[1-a^2];  (*  horizon r_+  *)
+  P = \[Omega]-m*a/(2*rplus); (* frequency at the horizon *)
+  \[Epsilon] = Sqrt[1^2-a^2]/(4*rplus);
+  \[Alpha] = 256*(2*rplus)^5*P*(P^2+4*\[Epsilon]^2)*(P^2+16*\[Epsilon]^2)*\[Omega]^3/\[ScriptCapitalC]2; (* constant for horizon fluxes *)
+  \[Alpha]1 = -256*(2*rplus)^5*P*(P^2+4*\[Epsilon]^2)*(P^2+16*\[Epsilon]^2)*\[Omega]^3/\[ScriptCapitalC]2^2*\[ScriptCapitalC]21 + 256*(2*rplus)^5*(\[Omega]1*(P^2+4*\[Epsilon]^2)*(P^2+16*\[Epsilon]^2)*\[Omega]^3 +
+       P*(2*P*\[Omega]1)*(P^2+16*\[Epsilon]^2)*\[Omega]^3 + P*(P^2+4*\[Epsilon]^2)*(2*P*\[Omega]1)*\[Omega]^3 + P*(P^2+4*\[Epsilon]^2)*(P^2+16*\[Epsilon]^2)*3*\[Omega]^2*\[Omega]1)/\[ScriptCapitalC]2; (* linear part of the constant for horizon fluxes *)
+  sumPlus0 = sumPlus1 = 0; (* Results of the integration are stored in these variables *)
+  sumMinus0 = sumMinus1 = 0;
+
+  (* number of steps for wr integration (even) *)
+  stepsr = Max[16*Ceiling[Abs[(\[Omega]*orbitCorrection["\[CapitalDelta]trg"]'[Pi]-m*orbitCorrection["\[CapitalDelta]\[Phi]rg"]'[Pi]+n)]],
+               16*Ceiling[Abs[(\[Omega]*orbitCorrection["\[CapitalDelta]trg"]'[0 ]-m*orbitCorrection["\[CapitalDelta]\[Phi]rg"]'[0 ]+n)]],32];
+
+  (* Sampling points over the full radial period. Points ir and stepsr+1-ir are mirror points (wr and 2\[Pi]-wr) with the same rg *)
+  wrlist=Table[N[(ir-1/2)*2Pi/stepsr,prec],{ir,1,stepsr}];
+
+  (*Print["Sampling the geodesic and the spin corrections to the EoM"];*)
+  \[CapitalDelta]trglist  = orbitCorrection["\[CapitalDelta]trg"]/@wrlist;
+  \[CapitalDelta]\[Phi]rglist = orbitCorrection["\[CapitalDelta]\[Phi]rg"]/@wrlist;
+  \[Delta]rpar     = orbitCorrection["\[Delta]rpar"]/@wrlist;
+  \[Delta]Vrpar    = orbitCorrection["\[Delta]vrpar"]/@wrlist;
+  \[CapitalDelta]tspar    = orbitCorrection["\[CapitalDelta]\[Delta]tpar"]/@wrlist;
+  \[CapitalDelta]\[Phi]spar   = orbitCorrection["\[CapitalDelta]\[Delta]\[Phi]par"]/@wrlist;
+
+  (* Functions of \[Theta] only: the orbit lies in the equatorial plane, z = 0 *)
+  zp = 0;
+  sin\[Theta]p = 1;
+  S = SWSH[Pi/2][[1]];  (*  Spin-weighted spheroidal harmonics S(\[Theta]=\[Pi]/2)  *)
+  S1 = SWSHS[Pi/2][[1]];  (*  Linear part of S  *)
+  dSd\[Theta] = SWSH[Pi/2][[2]]; (* First derivative of S wrt \[Theta] *)
+  dS1d\[Theta] = SWSHS[Pi/2][[2]]; (* Linear part of first derivative of S wrt \[Theta] *)
+  d2Sd\[Theta]2 = SWSH[Pi/2][[3]]; (* second derivative of S *)
+  d2S1d\[Theta]2 = SWSHS[Pi/2][[3]];(* Linear part of second derivative of S *)
+  d3Sd\[Theta]3 = -(1/sin\[Theta]p^3)2 (-2+m zp+a zp (-1+zp^2) \[Omega]) (m+a \[Omega]-zp (2+a zp \[Omega]))*S
+           -(-(a*\[Omega])^2*(1-zp^2)-(m-2*zp)^2/(1-zp^2)+4a*\[Omega]*zp-2+2*m*a*\[Omega]+\[Lambda]-1/(1-zp^2))*dSd\[Theta]-zp/sin\[Theta]p*d2Sd\[Theta]2; (*third derivative from derivative of second derivative*)
+  L2S = dSd\[Theta]-(S (m-2 zp+a (-1+zp^2) \[Omega]))/sin\[Theta]p;(* Operators acting on S(\[Theta]) *)
+  L2S1 = dS1d\[Theta]-(S1 (m-2 zp+a (-1+zp^2) \[Omega])+S (a (-1+zp^2) \[Omega]1))/sin\[Theta]p;
+  dL2Sd\[Theta] = d2Sd\[Theta]2+1/(-1+zp^2) (dSd\[Theta] sin\[Theta]p (m-2 zp+a (-1+zp^2) \[Omega])+S (2-m zp+a zp (-1+zp^2) \[Omega]));
+  L1L2S = d2Sd\[Theta]2+(dSd\[Theta] (-2 m+3 zp-2 a (-1+zp^2) \[Omega]))/sin\[Theta]p+S (-2-(m (m-2 zp))/(-1+zp^2)-2 a (m-2 zp) \[Omega]-a^2 (-1+zp^2) \[Omega]^2);
+  L1L2S1 = d2S1d\[Theta]2+(dS1d\[Theta] (-2 m+3 zp-2 a (-1+zp^2) \[Omega])+dSd\[Theta] (-2 a (-1+zp^2) \[Omega]1))/sin\[Theta]p +
+           S1 (-2-(m (m-2 zp))/(-1+zp^2)-2 a (m-2 zp) \[Omega]-a^2 (-1+zp^2) \[Omega]^2) + S (-2 a (m-2 zp) \[Omega]1 - a^2 (-1+zp^2) 2*\[Omega]*\[Omega]1);
+  dL1L2Sd\[Theta] = d3Sd\[Theta]3+1/(-1+zp^2) dSd\[Theta] (5-m^2-2 zp^2-2 a (m-3 zp) (-1+zp^2) \[Omega]-a^2 (-1+zp^2)^2 \[Omega]^2)+
+             1/sin\[Theta]p^3 (d2Sd\[Theta]2 (-1+zp^2) (2 m-3 zp+2 a (-1+zp^2) \[Omega])+2 S (-m^2 zp+m (1+zp^2)+a (-1+zp^2)^2 \[Omega] (-2+a zp \[Omega])));
+
+  (*Print["Computing the amplitudes and fluxes"];*)
+  For[ir = 1, ir <= stepsr/2, ir++,(* integration over w_r. Each step includes the two mirror points wr and 2\[Pi]-wr *)
+    iwr = {ir, stepsr+1-ir};
+    wrsub = wrlist[[ir]];
+    rp = rg[wrsub];
+    Ur = {-1,1}*Sqrt[((rp^2+a^2)*En-a*Lz)^2-(rp^2-2rp+a^2)*(rp^2+Kc)];(* Geodesic radial velocity: the orbit starts at apoastron, thus dr/d\[Lambda] < 0 for wr in (0,\[Pi]) *)
+    expr = Exp[I*(\[Omega]*\[CapitalDelta]trglist[[iwr]]-m*\[CapitalDelta]\[Phi]rglist[[iwr]]+n*wrlist[[iwr]])];(* Geodesic exponential term with \[CapitalDelta]tr and \[CapitalDelta]\[Phi]r *)
+    \[CapitalDelta]  = rp^2-2rp+a^2;
+    K  = (rp^2+a^2)*\[Omega]-a*m;
+    K1  = (rp^2+a^2)*\[Omega]1;
+    d\[CapitalDelta] = 2*(rp-1);
+    dK = 2*rp*\[Omega];
+    dK1 = 2*rp*\[Omega]1;
+    V  = -(K^2 + 4I*(rp-1)*K)/\[CapitalDelta] + 8*I*\[Omega]*rp + \[Lambda]; (* Potential in radial Teukolsky equation *)
+    V1  = -(2*K*K1 + 4I*(rp-1)*K1)/\[CapitalDelta] + 8*I*\[Omega]1*rp + \[Lambda]1; (* Linear part of the potential in radial Teukolsky equation *)
+    dV = -((2K*dK+4I*K+4I*(rp-1)*dK)*\[CapitalDelta]-(K^2+4I*(rp-1)*K)*d\[CapitalDelta])/\[CapitalDelta]^2+8I*\[Omega]; (* derivative of potential in radial Teukolsky equation wrt r *)
+    RInrp    = R[rp]["R0"]["In"]["R"]; (* radial function *)
+    dRInrp   = R[rp]["R0"]["In"]["dR"];
+    ddRInrp  = (V*RInrp+d\[CapitalDelta]*dRInrp)/\[CapitalDelta];  (* second derivative of radial function from Teukolsky equation *)
+    RInrp1   = R[rp]["R1"]["In"]["R"]; (* Linear part of the radial function *)
+    dRInrp1  = R[rp]["R1"]["In"]["dR"];
+    ddRInrp1 = (V*RInrp1+V1*RInrp+d\[CapitalDelta]*dRInrp1)/\[CapitalDelta];
+    dddRInrp = 1/\[CapitalDelta] (dV*RInrp+(V+2)*dRInrp);  (* third derivative of radial function from Teukolsky equation *)
+    RUprp    = R[rp]["R0"]["Up"]["R"];
+    dRUprp   = R[rp]["R0"]["Up"]["dR"];
+    ddRUprp  = (V*RUprp+d\[CapitalDelta]*dRUprp)/\[CapitalDelta];
+    RUprp1   = R[rp]["R1"]["Up"]["R"];
+    dRUprp1  = R[rp]["R1"]["Up"]["dR"];
+    ddRUprp1 = (V*RUprp1+V1*RUprp+d\[CapitalDelta]*dRUprp1)/\[CapitalDelta];
+    dddRUprp = 1/\[CapitalDelta] (dV*RUprp+(V+2)*dRUprp);
+
+    \[Zeta] = rp;
+    \[Zeta]bar = rp;
+    \[CapitalSigma] = rp^2;
+    {fnn0,fnmb0,fnmb1,fmbmb0,fmbmb1,fmbmb2} = fabi[\[Zeta],\[Zeta]bar,sin\[Theta]p,\[CapitalDelta],d\[CapitalDelta],K,dK,S,L2S,L1L2S,a];
+    {dfnn0dr,dfnmb0dr,dfnmb1dr,dfmbmb0dr,dfmbmb1dr,dfmbmb2dr} = dfabidr[\[Zeta],\[Zeta]bar,sin\[Theta]p,\[CapitalDelta],d\[CapitalDelta],K,dK,S,L2S,L1L2S,a,\[Omega]];
+    {dfnn0d\[Theta],dfnmb0d\[Theta],dfnmb1d\[Theta],dfmbmb0d\[Theta],dfmbmb1d\[Theta],dfmbmb2d\[Theta]} = dfabid\[Theta][\[Zeta],\[Zeta]bar,sin\[Theta]p,\[CapitalDelta],d\[CapitalDelta],K,dK,S,L2S,L1L2S,dSd\[Theta],dL2Sd\[Theta],dL1L2Sd\[Theta],a];
+    {fnn01,fnmb01,fnmb11,fmbmb01,fmbmb11,fmbmb21} = dfabidS[\[Zeta],\[Zeta]bar,sin\[Theta]p,\[CapitalDelta],d\[CapitalDelta],K,dK,K1,dK1,S,L2S,L1L2S,S1,L2S1,L1L2S1,a];
+    vn = -((rp^2+a^2)*En - a*Lz + Ur)/(2*\[CapitalSigma]); (* Four-velocity in Kinnersley tetrad *)
+    vl = -((rp^2+a^2)*En - a*Lz - Ur)/(\[CapitalDelta]);
+    vm = (I*(a*En - Lz))/(-Sqrt[2]*\[Zeta]bar); (* Uz = 0 *)
+    vmb = Conjugate[vm];
+    Sln  = -Sqrt[Kc]/rp; (* Spin tensor in Kinnersley tetrad *)
+    Snm  = (\[Zeta]/Sqrt[Kc])*vm*vn;
+    Snmb = Conjugate[Snm];
+    Slmb = (-(\[Zeta]/Sqrt[Kc]))*vl*vmb;
+    Smmb = 0;
+    Cmnn   = vn^2;
+    Cmnmb  = vn*vmb;
+    Cmmbmb = vmb^2;
+    rho = 1/\[Zeta]; (* Spin coefficients at z = 0 *)
+    beta = 0;
+    pi = -((I a)/(\[Zeta]^2 Sqrt[2]));
+    tau = (I a)/(Sqrt[2] \[CapitalSigma]);
+    mu = \[CapitalDelta]/(2 \[Zeta]^2 \[Zeta]bar);
+    gamma = (a^2-rp)/(2 \[Zeta]^2 \[Zeta]bar);
+    alpha = -((2 I a)/(2 \[Zeta]^2 Sqrt[2]));
+    Scd\[Gamma]ndc = -Sln*2*Re[gamma]-Smmb*(-mu+Conjugate[mu]);
+    Scd\[Gamma]mbdc = -Sln*(pi+Conjugate[tau])-Snmb*Conjugate[rho]-Slmb*(-Conjugate[gamma]+gamma-mu)-Smmb*(-alpha+Conjugate[beta]);
+    Cdnn  = (Scd\[Gamma]ndc*vn-Sln*2*Re[gamma]*vn-2*Re[Snmb*((Conjugate[alpha]+beta)*vn-mu*vm)]);
+    Cdmbmb= (Scd\[Gamma]mbdc*vmb-Snmb*(-pi*vl)-Slmb*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)+Smmb*(-(-alpha+Conjugate[beta])*vmb));
+    Cdnmb = (Scd\[Gamma]ndc*vmb+Scd\[Gamma]mbdc*vn-Sln*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)-Snmb*(Conjugate[rho]*vn-mu*vl-(Conjugate[alpha]-beta)*vmb)
+      -Snm*(-(-alpha+Conjugate[beta])*vmb)-Snmb*(-Conjugate[pi]*vmb-pi*vm)-Slmb*(2*Re[gamma]*vn)+Smmb*((alpha+Conjugate[beta])*vn-Conjugate[mu]*vmb))/2;
+    St\[Phi]n  = -I*K/(2\[CapitalSigma])*Sln+(a*\[Omega]*sin\[Theta]p-m/sin\[Theta]p)/(Sqrt[2]*\[CapitalSigma])*(\[Zeta]*Snmb-\[Zeta]bar*Snm);
+    St\[Phi]mb = -I*K*(1/\[CapitalDelta]*Snmb+1/(2\[CapitalSigma])*Slmb)+(a*\[Omega]*sin\[Theta]p-m/sin\[Theta]p)/(Sqrt[2]*\[Zeta])*Smmb;
+    Srn  = \[CapitalDelta]/(2\[CapitalSigma])*Sln;
+    Srmb = -Snmb+\[CapitalDelta]/(2\[CapitalSigma])*Slmb;
+    S\[Theta]n  = -(Snmb*\[Zeta]+Snm*\[Zeta]bar)/(Sqrt[2]*\[CapitalSigma]);
+    S\[Theta]mb = Smmb/(Sqrt[2]*\[Zeta]);
+
+    rp1  = \[Delta]rpar[[iwr]]; (* Corrections to the radial coordinate and velocity at the two mirror points. \[Delta]z = \[Delta]vz = 0 *)
+    Urp1 = -\[Delta]Vrpar[[iwr]]; (* The key "\[Delta]vrpar" of the FE orbit follows the sign convention of orbits starting at periastron. Since the FE orbit starts at apoastron, the correction to dr/d\[Lambda] is -"\[Delta]vrpar" (equivalent to the factor Exp[I wr0] with wr0 = \[Pi] in WASP, https://github.com/gabriel-andres-piovano/WASP) *)
+    \[CapitalSigma]1 = 2*rp*rp1; (* Linear correction to \[CapitalSigma] *)
+
+    exp1 = I*((\[Omega]*\[CapitalDelta]tspar[[iwr]]-m*\[CapitalDelta]\[Phi]spar[[iwr]])+\[Omega]1*\[CapitalDelta]trglist[[iwr]]);(* Linear parts of the exponential terms with \[CapitalDelta]t and \[CapitalDelta]\[Phi] *)
+
+    vn1  = -( 2*rp*rp1*En - ((rp^2+a^2)*En - a*Lz + Ur)/\[CapitalSigma]*\[CapitalSigma]1 +
+             (rp^2+a^2)*(En1-h1[rp]) - a*(Lz1+h2[rp]) + Urp1)/(2*\[CapitalSigma]);(* Linear parts of the four-velocity in Kinnersley tetrad *)
+    vmb1 = ( - (-I*(a*En - Lz))*(rp1/\[Zeta]) +
+             -I*(a*(En1-h1[rp]) - (Lz1+h2[rp])))/(-Sqrt[2]*\[Zeta]);
+
+    Ann0S  = ((\[CapitalSigma]1/\[CapitalSigma])*vn + 2*vn1)*vn + Cdnn;
+    Annt\[Phi]S = (St\[Phi]n + exp1*vn)*vn;
+    AnnrS  = (Srn + rp1*vn)*vn;
+    Ann\[Theta]S  = S\[Theta]n*vn;
+    Anmb0S  = ((\[CapitalSigma]1/\[CapitalSigma])*vn*vmb + vn1*vmb + vn*vmb1 + Cdnmb);
+    Anmbt\[Phi]S = ((St\[Phi]n*vmb + St\[Phi]mb*vn)/2 + exp1*vn*vmb);
+    AnmbrS  = ((Srn*vmb + Srmb*vn)/2 + rp1*vn*vmb);
+    Anmb\[Theta]S  = (S\[Theta]n*vmb + S\[Theta]mb*vn)/2;
+    Ambmb0S  = ((\[CapitalSigma]1/\[CapitalSigma])*vmb + 2*vmb1)*vmb + Cdmbmb;
+    Ambmbt\[Phi]S = (St\[Phi]mb + exp1*vmb)*vmb;
+    AmbmbrS  = (Srmb + rp1*vmb)*vmb;
+    Ambmb\[Theta]S  = S\[Theta]mb*vmb;
+
+    A2g = Cmmbmb*fmbmb2;
+    A1g = (Cmnmb*fnmb1+Cmmbmb*fmbmb1);
+    A0g = (Cmnn*fnn0+Cmnmb*fnmb0+Cmmbmb*fmbmb0);
+
+    B3par = -AmbmbrS*fmbmb2;
+    B2par = -AnmbrS*fnmb1-AmbmbrS*fmbmb1;
+    B1par = -AmbmbrS*fmbmb0-AnmbrS*fnmb0-AnnrS fnn0;
+
+    A2par = AmbmbrS*dfmbmb2dr+Ambmb\[Theta]S*dfmbmb2d\[Theta]+(Ambmb0S+Ambmbt\[Phi]S)*fmbmb2
+            +Cmmbmb*fmbmb21;
+    A1par = AmbmbrS*dfmbmb1dr+Ambmb\[Theta]S*dfmbmb1d\[Theta]+AnmbrS*dfnmb1dr+Anmb\[Theta]S*dfnmb1d\[Theta]+(Ambmb0S+Ambmbt\[Phi]S)fmbmb1+(Anmb0S+Anmbt\[Phi]S)fnmb1
+            +(Cmmbmb*fmbmb11+Cmnmb*fnmb11);
+    A0par = AmbmbrS*dfmbmb0dr+Ambmb\[Theta]S*dfmbmb0d\[Theta]+AnmbrS*dfnmb0dr+Anmb\[Theta]S*dfnmb0d\[Theta]+AnnrS*dfnn0dr+Ann\[Theta]S*dfnn0d\[Theta]+(Ambmb0S+Ambmbt\[Phi]S)*fmbmb0+(Anmb0S+Anmbt\[Phi]S)*fnmb0+(Ann0S+Annt\[Phi]S)*fnn0
+            +(Cmmbmb*fmbmb01+Cmnmb*fnmb01+Cmnn*fnn01);
+
+    sumPlus0  += Total[\[CapitalSigma]*(A0g*RInrp - A1g*dRInrp + A2g*ddRInrp)*expr]; (* Total of the two mirror points *)
+    sumMinus0 += Total[\[CapitalSigma]*(A0g*RUprp - A1g*dRUprp + A2g*ddRUprp)*expr];
+
+    sumPlus1  += Total[\[CapitalSigma]*(A0par*RInrp - (A1par+B1par)*dRInrp + (A2par+B2par)ddRInrp - B3par*dddRInrp)*expr+
+                       \[CapitalSigma]*(A0g*RInrp1 - A1g*dRInrp1 + A2g*ddRInrp1)*expr];
+    sumMinus1 += Total[\[CapitalSigma]*(A0par*RUprp - (A1par+B1par)*dRUprp + (A2par+B2par)ddRUprp - B3par*dddRUprp)*expr+
+                       \[CapitalSigma]*(A0g*RUprp1 - A1g*dRUprp1 + A2g*ddRUprp1)*expr];
+  ];
+  W = (RInrp*dRUprp - dRInrp*RUprp)/\[CapitalDelta]; (* Invariant Wronskian *)
+  W1 = (RInrp1*dRUprp + RInrp*dRUprp1 - dRInrp1*RUprp - dRInrp*RUprp1)/\[CapitalDelta]; (* Linear part of the invariant Wronskian *)
+  (* The phase (-1)^n shifts the initial condition from apoastron to periastron (\[CapitalDelta]t, \[CapitalDelta]\[Phi] and their corrections vanish at the turning points), so that the amplitudes match
+     those of WASP, https://github.com/gabriel-andres-piovano/WASP. The fluxes do not depend on this phase *)
+  CPlus0  = (-1)^n*2*Pi*sumPlus0/(\[CapitalGamma]*W*stepsr); (* Geodesic amplitudes *)
+  CMinus0 = (-1)^n*2*Pi*sumMinus0/(\[CapitalGamma]*W*stepsr);
+  CPlus1  = (-1)^n*2*Pi*(sumPlus1  - \[CapitalGamma]1/\[CapitalGamma]*sumPlus0  - W1/W*sumPlus0 )/(\[CapitalGamma]*W*stepsr); (* Linear parts of the amplitudes *)
+  CMinus1 = (-1)^n*2*Pi*(sumMinus1 - \[CapitalGamma]1/\[CapitalGamma]*sumMinus0 - W1/W*sumMinus0)/(\[CapitalGamma]*W*stepsr);
+
+  Association[
+    "l"->l,
+    "m"->m,
+    "n"->n,
+    "\[Omega]g"->\[Omega],
+    "\[Omega]s"->\[Omega]1,
+    "Amplitudes"->
+    <|
+      "\[ScriptCapitalI]"->-CPlus0,
+      "\[ScriptCapitalH]"->-CMinus0
+    |>,
+    "AmplitudesCorrection"->
+    <|
+      "\[ScriptCapitalI]"->-CPlus1,
+      "\[ScriptCapitalH]"->-CMinus1
+    |>,
+    "Fluxes"->
+    <|
+      "Energy"-><|
+        "\[ScriptCapitalI]"->Abs[CPlus0]^2/(4Pi*\[Omega]^2),
+        "\[ScriptCapitalH]"->\[Alpha]*Abs[CMinus0]^2/(4Pi*\[Omega]^2)
+      |>,
+      "AngularMomentum"->
+      <|
+        "\[ScriptCapitalI]"->Abs[CPlus0]^2*m/(4Pi*\[Omega]^3),
+        "\[ScriptCapitalH]"->\[Alpha]*Abs[CMinus0]^2*m/(4Pi*\[Omega]^3)
+      |>
+    |>,
+    "FluxesCorrection"->
+    <|
+      "Energy"-><|
+        "\[ScriptCapitalI]"->(2*Re[CPlus1*Conjugate[CPlus0]] - 2*Abs[CPlus0]^2*\[Omega]1/\[Omega])/(4Pi*\[Omega]^2),
+        "\[ScriptCapitalH]"->\[Alpha]*(\[Alpha]1/\[Alpha]*Abs[CMinus0]^2 + 2*Re[CMinus1*Conjugate[CMinus0]] - 2*Abs[CMinus0]^2*\[Omega]1/\[Omega])/(4Pi*\[Omega]^2)
+      |>,
+      "AngularMomentum"->
+      <|
+        "\[ScriptCapitalI]"->(2*Re[CPlus1*Conjugate[CPlus0]] - 3*Abs[CPlus0]^2*\[Omega]1/\[Omega])*m/(4Pi*\[Omega]^3),
+        "\[ScriptCapitalH]"->\[Alpha]*(\[Alpha]1/\[Alpha]*Abs[CMinus0]^2 + 2*Re[CMinus1*Conjugate[CMinus0]] - 3*Abs[CMinus0]^2*\[Omega]1/\[Omega])*m/(4Pi*\[Omega]^3)
+      |>
+    |>,
+    "stepsr"->stepsr
   ]
 ]
 
