@@ -1128,7 +1128,7 @@ d\[Chi]zdz1gfun[wz_,a_,p_,e_,xg_,const_]:=Module[{r1g,r2g,z1g,EEg,Lzg,z2g,kzg,el
  ellK=EllipticK[kzg];
  xaux=JacobiAmplitude[(2/\[Pi])*ellK(wz+\[Pi]/2),kzg];
 
- -(((a^2-KKg)EEg-a*Lzg)/(Sqrt[KKg]z2g))(EllipticPi[(a^2z1g^2)/KKg,xaux,kzg]-2/\[Pi] ellK(wz+\[Pi]/2)EllipticPi[a^2z1g^2/KKg,kzg])
+ -(((a^2-KKg)EEg-a*Lzg)/(Sqrt[KKg]z2g))(EllipticPi[(a^2z1g^2)/KKg,xaux,kzg]-2/\[Pi] (wz+\[Pi]/2)EllipticPi[a^2z1g^2/KKg,kzg])
 ]
 
 
@@ -5912,7 +5912,7 @@ drsortplusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeff_]:=Module[{EEg,Lzg,KKg
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[Abs[xg]==1,
-		0
+		0*(wr+wz)
 		,
 		1/2(drsortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]+I*drsortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-(dVrgdrg*drgdwrfun[wr,a,p,e,xg,const])/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg)\[Xi]rortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
@@ -5943,7 +5943,7 @@ drsortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeff_]:=Module[{EEg,Lzg,KK
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[Abs[xg]==1,
-		0,
+		0*(wr+wz),
 		1/2(drsortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]-I*drsortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-(dVrgdrg*drgdwrfun[wr,a,p,e,xg,const])/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg)\[Xi]rortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
 ]
@@ -6006,7 +6006,7 @@ dzsortplusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeff_]:=Module[{EEg,Lzg,KKg
 	
 	z1g=Sqrt[1-xg^2];
 	z2g=Sqrt[a^2(1-EEg^2)+Lzg^2/(1-z1g^2)];
-	\[Chi]z=zgfun[wz,a,p,e,xg,const];
+	\[Chi]z=\[Chi]zfun[wz,a,p,e,xg,const];
 	zg=zgfun[wz,a,p,e,xg,const];
 	
 	Zzg=(Lzg-a*EEg(1-zg^2));
@@ -6036,7 +6036,7 @@ dzsortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeff_]:=Module[{EEg,Lzg,KK
 	z1g=Sqrt[1-xg^2];
 	z2g=Sqrt[a^2(1-EEg^2)+Lzg^2/(1-z1g^2)];
 	
-	\[Chi]z=zgfun[wz,a,p,e,xg,const];
+	\[Chi]z=\[Chi]zfun[wz,a,p,e,xg,const];
 	zg=zgfun[wz,a,p,e,xg,const];
 	
 	Zzg=(Lzg-a*EEg(1-zg^2));
@@ -6077,7 +6077,7 @@ dtsortSin\[Psi]d\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_]:=Module[{EEg,Lzg,KKg,r
 
 
 (* ::Subsubsection::Closed:: *)
-(*Coordinate time velocity parallel component of the spin - Cos\[Psi]p*)
+(*Coordinate time velocity orthogonal component of the spin - Cos\[Psi]p*)
 
 
 dtsortCos\[Psi]d\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_]:=Module[{EEg,Lzg,KKg,rg,zg,\[CapitalDelta]rg,\[CapitalSigma],r1sortCos\[Psi],r2sortCos\[Psi],rsort,zsort,dVtrgdrg,dVtzgdzg},
@@ -6125,7 +6125,7 @@ dtsortplusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=Module
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/2(dtsortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]+I*dtsortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]*\[Xi]rortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffrad]*dVtrgdrg-dzgdwzfun[wz,a,p,e,xg,const]*\[Xi]zortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffpol]*dVtzgdzg
 	]
@@ -6169,7 +6169,7 @@ dtsortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=Modul
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/2(dtsortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]-I*dtsortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]*\[Xi]rortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffrad]dVtrgdrg-dzgdwzfun[wz,a,p,e,xg,const]*\[Xi]zortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffpol]*dVtzgdzg
 	]
@@ -6210,7 +6210,7 @@ d\[Phi]sortSin\[Psi]d\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_]:=Module[{EEg,Lzg,
 
 
 (* ::Subsubsection::Closed:: *)
-(*Azimuthal velocity parallel component of the spin - Cos\[Psi]p*)
+(*Azimuthal velocity orthogonal component of the spin - Cos\[Psi]p*)
 
 
 d\[Phi]sortCos\[Psi]d\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_]:=Module[{EEg,Lzg,KKg,rg,zg,\[CapitalDelta]rg,\[CapitalSigma],r1sortCos\[Psi],r2sortCos\[Psi],rsort,zsort,dV\[Phi]rgdrg,dV\[Phi]zgdzg},
@@ -6258,7 +6258,7 @@ d\[Phi]sortplusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=M
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/2(d\[Phi]sortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]+I*d\[Phi]sortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]*\[Xi]rortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffrad]*dV\[Phi]rgdrg-dzgdwzfun[wz,a,p,e,xg,const]*\[Xi]zortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffpol]*dV\[Phi]zgdzg
 	]
@@ -6289,7 +6289,7 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/2(d\[Phi]sortCos\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const]-I*d\[Phi]sortSin\[Psi]d\[Lambda]fun[wr,wz,a,p,e,xg,const])(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]*\[Xi]rortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffrad]*dV\[Phi]rgdrg-dzgdwzfun[wz,a,p,e,xg,const]*\[Xi]zortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeffpol]*dV\[Phi]zgdzg
 	]
@@ -6316,7 +6316,7 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[Abs[xg]==1,
-		0,
+		0*(wr+wz),
 		1/2 rsort(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]\[Xi]rortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
 ]
@@ -6338,7 +6338,7 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[Abs[xg]==1,
-		0,
+		0*(wr+wz),
 		1/2 rsort(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-drgdwrfun[wr,a,p,e,xg,const]\[Xi]rortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
 ]
@@ -6366,9 +6366,9 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		zsort(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])
+		1/2 zsort(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])
 		,
-		zsort(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-dzgdwzfun[wz,a,p,e,xg,const]\[Xi]zortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
+		1/2 zsort(Cos[\[Psi]pbar[wr,wz]]-I*Sin[\[Psi]pbar[wr,wz]])-dzgdwzfun[wz,a,p,e,xg,const]\[Xi]zortplus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
 ]
 
@@ -6391,9 +6391,9 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,xg];
 	
 	If[z1g==0,
-		zsort(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])
+		1/2 zsort(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])
 		,
-		zsort(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-dzgdwzfun[wz,a,p,e,xg,const]\[Xi]zortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
+		1/2 zsort(Cos[\[Psi]pbar[wr,wz]]+I*Sin[\[Psi]pbar[wr,wz]])-dzgdwzfun[wz,a,p,e,xg,const]\[Xi]zortminus[wr,wz,{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p},coeff]
 	]
 ]
 
@@ -6411,7 +6411,7 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	dimz=(Dimensions[coeff][[2]]-1)/2;
 	{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p}=\[CapitalUpsilon]g;
 	
-	 -Sum[If[n==0&&k==0,0,Exp[-I(n*wr+k*wz)]coeff[[n+dimr+1,k+dimz+1]]/(I(n*\[CapitalUpsilon]rg+k*\[CapitalUpsilon]zg+\[CapitalUpsilon]p))],{n,-dimr,dimr},{k,-dimz,dimz}]
+	 -Sum[Exp[-I(n*wr+k*wz)]coeff[[n+dimr+1,k+dimz+1]]/(I(n*\[CapitalUpsilon]rg+k*\[CapitalUpsilon]zg+\[CapitalUpsilon]p)),{n,-dimr,dimr},{k,-dimz,dimz}]
 ];
 
 
@@ -6424,7 +6424,7 @@ d\[Phi]sortminusd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeffrad_,coeffpol_]:=
 	dimz=(Dimensions[coeff][[2]]-1)/2;
 	{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]p}=\[CapitalUpsilon]g;
 	
-	 -Sum[If[n==0&&k==0,0,Exp[-I(n*wr+k*wz)]coeff[[n+dimr+1,k+dimz+1]]/(I(n*\[CapitalUpsilon]rg+k*\[CapitalUpsilon]zg-\[CapitalUpsilon]p))],{n,-dimr,dimr},{k,-dimz,dimz}]
+	 -Sum[Exp[-I(n*wr+k*wz)]coeff[[n+dimr+1,k+dimz+1]]/(I(n*\[CapitalUpsilon]rg+k*\[CapitalUpsilon]zg-\[CapitalUpsilon]p)),{n,-dimr,dimr},{k,-dimz,dimz}]
 ];
 
 
@@ -6932,7 +6932,7 @@ KerrSpinOrbitCorrectionDHMapFC[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), km
 (*Generic*)
 
 
-KerrSpinOrbitCorrectionOrt[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax_?EvenQ]:=Module[{EEg,Lzg,KKg,constmot,\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]\[Phi]g,\[Delta]EEg,\[Delta]Lzg,\[Delta]KKg,\[Delta]constmot,\[CapitalUpsilon]p,stepsr,stepsz,
+KerrSpinOrbitCorrectionOrt[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax_?EvenQ]:=Module[{EEg,Lzg,KKg,constmot,\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]\[Phi]g,\[CapitalUpsilon]p,stepsr,stepsz,
 	ExpniTable,ExpjkTable,wrlist,wzlist,dtrgd\[Lambda]coeff,dtzgd\[Lambda]coeff,d\[Phi]rgd\[Lambda]coeff,d\[Phi]zgd\[Lambda]coeff,\[Psi]pbar,\[Psi]pbarlist,Aplus,Aminus,\[Delta]YroverYrgsortSin\[Psi]list,\[Delta]YroverYrgsortCos\[Psi]list,\[Delta]YzoverYzgsortSin\[Psi]list,\[Delta]YzoverYzgsortCos\[Psi]list,
 	\[Xi]rortpluscoeff,\[Xi]rortminuscoeff,\[Xi]zortpluscoeff,\[Xi]zortminuscoeff,dtsortSin\[Psi]d\[Lambda]list,dtsortCos\[Psi]d\[Lambda]list,d\[Phi]sortSin\[Psi]d\[Lambda]list,d\[Phi]sortCos\[Psi]d\[Lambda]list,\[CapitalDelta]trg,\[CapitalDelta]tzg,dVtrgdwrlist,dVtzgdwzlist,dV\[Phi]rgdwrlist,dV\[Phi]zgdwzlist,\[CapitalDelta]\[Phi]rg,\[CapitalDelta]\[Phi]zg,
 	dtsortplusd\[Lambda]list,dtsortminusd\[Lambda]list,d\[Phi]sortplusd\[Lambda]list,d\[Phi]sortminusd\[Lambda]list,\[Xi]rortpluslist,\[Xi]rortminuslist,\[Xi]zortpluslist,\[Xi]zortminuslist,dtsortplusd\[Lambda]coeff,dtsortminusd\[Lambda]coeff,d\[Phi]sortplusd\[Lambda]coeff,d\[Phi]sortminusd\[Lambda]coeff,
@@ -6952,10 +6952,6 @@ KerrSpinOrbitCorrectionOrt[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax_?
 	\[CapitalUpsilon]\[Phi]g=\[CapitalUpsilon]\[Phi]grfun[a,p,e,x]+\[CapitalUpsilon]\[Phi]gzfun[a,p,e,x];
 	\[CapitalUpsilon]p=\[CapitalUpsilon]pfun[a,p,e,x];
 	
-	(* spin correction constants of motion *)
-	{\[Delta]EEg,\[Delta]Lzg,\[Delta]KKg}=\[Delta]constmotionfun[a,p,e,x];
-	\[Delta]constmot={\[Delta]EEg,\[Delta]Lzg,\[Delta]KKg};
-	  
 	(* steps for numerical integration *)
 	stepsr=4*nmax;
 	stepsz=4*kmax;
@@ -7064,9 +7060,6 @@ KerrSpinOrbitCorrectionOrt[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax_?
 	 "Eg"->EEg,
 	 "Lzg"->Lzg,
 	 "Kg"->KKg,
-	 "Es"->\[Delta]EEg,
-	 "Jzs"->\[Delta]Lzg,
-	 "Ks"->\[Delta]KKg,
 	 "MinoFrequenciesGeo"->{\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,\[CapitalUpsilon]\[Phi]g},
 	 "BLFrequenciesGeo"->{\[CapitalUpsilon]rg/\[CapitalUpsilon]tg,\[CapitalUpsilon]zg/\[CapitalUpsilon]tg,\[CapitalUpsilon]\[Phi]g/\[CapitalUpsilon]tg},
 	 "MinoPrecessionFrequency"->\[CapitalUpsilon]p,

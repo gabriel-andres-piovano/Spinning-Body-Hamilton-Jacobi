@@ -189,7 +189,7 @@ dzgd\[Lambda]fun[wz_,a_,p_,e_,xg_,const_]:=Module[{EEg,Lzg,zg,z1g,z2g,kzg,ellK,Y
  ellK=EllipticK[kzg];
  xaux=JacobiAmplitude[(2/\[Pi])*ellK(wz+\[Pi]/2),kzg];
 
- -(((a^2-KKg)EEg-a*Lzg)/(Sqrt[KKg]z2g))(EllipticPi[(a^2z1g^2)/KKg,xaux,kzg]-2/\[Pi] ellK(wz+\[Pi]/2)EllipticPi[a^2z1g^2/KKg,kzg])
+ -(((a^2-KKg)EEg-a*Lzg)/(Sqrt[KKg]z2g))(EllipticPi[(a^2z1g^2)/KKg,xaux,kzg]-2/\[Pi] (wz+\[Pi]/2)EllipticPi[a^2z1g^2/KKg,kzg])
 ]
 
 
@@ -1666,11 +1666,11 @@ For[ir = 1, ir <= stepsr, ir++,(* integration over w_r *)
       
       Sln  = (Cos[\[Psi]]-I*Sin[\[Psi]])a*zp*Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]/(2Sqrt[Kc]*\[CapitalSigma]); (* Spin tensor in Kinnersley tetrad *) (*Cos[\[Psi]] and Sin[\[Psi]] comes from expanding Cos[\[Psi]+wp] and Sin[\[Psi]+wp] *)
       Snmpar  = (\[Zeta]/Sqrt[Kc])*vm*vn;
-      Snmbpar = Conjugate[Snm];
+      Snmbpar = Conjugate[Snmpar];
       Snm = -((Cos[\[Psi]]-I*Sin[\[Psi]])(Kc-I a*rp*zp)+(I*Cos[\[Psi]]+Sin[\[Psi]])Sqrt[Kc]\[Zeta]bar)I*Snmpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);  
       Snmb = ((Cos[\[Psi]]-I*Sin[\[Psi]])(Kc+I a*rp*zp)+(I*Cos[\[Psi]]+Sin[\[Psi]])Sqrt[Kc]\[Zeta])I*Snmbpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);
       Slmbpar = (-(\[Zeta]/Sqrt[Kc]))*vl*vmb;
-      Slmb = -((Kc-I a*rp*zp)-Sqrt[Kc]\[Zeta]bar)I*Slmbpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);
+      Slmb = -((Cos[\[Psi]]-I*Sin[\[Psi]])(Kc-I a*rp*zp)-(I*Cos[\[Psi]]+Sin[\[Psi]])Sqrt[Kc]\[Zeta]bar)I*Slmbpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);
       Smmb = (Cos[\[Psi]]-I*Sin[\[Psi]])I*rp*Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]/(2Sqrt[Kc]*\[CapitalSigma]);
       
       Cmnn   = vn^2;
@@ -1685,7 +1685,7 @@ For[ir = 1, ir <= stepsr, ir++,(* integration over w_r *)
       alpha = -((-rp zp-I a (-2+zp^2))/(2 \[Zeta]^2 Sqrt[2]sin\[Theta]p));
       Scd\[Gamma]ndc = -Sln*2*Re[gamma](*-2*Re[Snmb*(-Conjugate[pi]+Conjugate[alpha]+beta)]*)-Smmb*(-mu+Conjugate[mu]);
       Scd\[Gamma]mbdc = -Sln*(pi+Conjugate[tau])-Snmb*Conjugate[rho]-Slmb*(-Conjugate[gamma]+gamma-mu)-Smmb*(-alpha+Conjugate[beta]);
-      Cdnn  = (Scd\[Gamma]ndc*vn-Sln*2*Re[gamma]*vn-2*Re[Snmb*((Conjugate[alpha]+beta)*vn-mu*vm)]);
+      Cdnn  = (Scd\[Gamma]ndc*vn-Sln*2*Re[gamma]*vn-(Snmb*((Conjugate[alpha]+beta)*vn-mu*vm)+Snm*((alpha+Conjugate[beta])*vn-Conjugate[mu]*vmb))); (* Snmb and Snm are Fourier components, hence they are not complex conjugates *)
       Cdmbmb= (Scd\[Gamma]mbdc*vmb-Snmb*(-pi*vl)-Slmb*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)+Smmb*(-(-alpha+Conjugate[beta])*vmb));
       Cdnmb = (Scd\[Gamma]ndc*vmb+Scd\[Gamma]mbdc*vn-Sln*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)-Snmb*(Conjugate[rho]*vn-mu*vl-(Conjugate[alpha]-beta)*vmb)
         -Snm*(-(-alpha+Conjugate[beta])*vmb)-Snmb*(-Conjugate[pi]*vmb-pi*vm)-Slmb*(2*Re[gamma]*vn)+Smmb*((alpha+Conjugate[beta])*vn-Conjugate[mu]*vmb))/2;
@@ -1827,23 +1827,23 @@ TeukolskySpinModeCorrectionOrtMinus[l_,m_,n_,k_,orbitCorrection_]:=Module[{a,p,e
   \[Theta]list = {};(* List for functions of \[Theta] *)
   (*Print["Sampling the spin corrections to the EoM"];*)
 If[stepsr<=steps\[Theta],
-   \[Delta]rort=Table[orbitCorrection["\[Delta]rortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[Delta]zort=Table[orbitCorrection["\[Delta]zortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[CapitalDelta]tsort=Table[orbitCorrection["\[CapitalDelta]\[Delta]tortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[CapitalDelta]\[Phi]sort=Table[orbitCorrection["\[CapitalDelta]\[Delta]\[Phi]ortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[Delta]Vrort=Table[orbitCorrection["\[Delta]vrortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[Delta]Vzort=Table[orbitCorrection["\[Delta]vzortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[Delta]Vtort=Table[orbitCorrection["\[Delta]vtortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
-   \[Delta]V\[Phi]ort=Table[orbitCorrection["\[Delta]v\[Phi]ortplus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]rort=Table[orbitCorrection["\[Delta]rortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]zort=Table[orbitCorrection["\[Delta]zortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[CapitalDelta]tsort=Table[orbitCorrection["\[CapitalDelta]\[Delta]tortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[CapitalDelta]\[Phi]sort=Table[orbitCorrection["\[CapitalDelta]\[Delta]\[Phi]ortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]Vrort=Table[orbitCorrection["\[Delta]vrortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]Vzort=Table[orbitCorrection["\[Delta]vzortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]Vtort=Table[orbitCorrection["\[Delta]vtortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
+   \[Delta]V\[Phi]ort=Table[orbitCorrection["\[Delta]v\[Phi]ortminus"][wrlist[[ir]], wzlist],{ir,Length[wrlist]}];
    ,
-   \[Delta]rort=Transpose[Table[orbitCorrection["\[Delta]rortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[Delta]zort=Transpose[Table[orbitCorrection["\[Delta]zortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[CapitalDelta]tsort=Transpose[Table[orbitCorrection["\[CapitalDelta]\[Delta]tortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[CapitalDelta]\[Phi]sort=Transpose[Table[orbitCorrection["\[CapitalDelta]\[Delta]\[Phi]ortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[Delta]Vrort=Transpose[Table[orbitCorrection["\[Delta]vrortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[Delta]Vzort=Transpose[Table[orbitCorrection["\[Delta]vzortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[Delta]Vtort=Transpose[Table[orbitCorrection["\[Delta]vtortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
-   \[Delta]V\[Phi]ort=Transpose[Table[orbitCorrection["\[Delta]v\[Phi]ortplus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]rort=Transpose[Table[orbitCorrection["\[Delta]rortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]zort=Transpose[Table[orbitCorrection["\[Delta]zortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[CapitalDelta]tsort=Transpose[Table[orbitCorrection["\[CapitalDelta]\[Delta]tortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[CapitalDelta]\[Phi]sort=Transpose[Table[orbitCorrection["\[CapitalDelta]\[Delta]\[Phi]ortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]Vrort=Transpose[Table[orbitCorrection["\[Delta]vrortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]Vzort=Transpose[Table[orbitCorrection["\[Delta]vzortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]Vtort=Transpose[Table[orbitCorrection["\[Delta]vtortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
+   \[Delta]V\[Phi]ort=Transpose[Table[orbitCorrection["\[Delta]v\[Phi]ortminus"][wrlist, wzlist[[iz]]],{iz,Length[wzlist]}]];
    ];
    (*Print["Computing the corrections to the amplitudes - orthogonal component in the spin"];*)  
   For[ir = 1, ir <= stepsr, ir++,(* integration over w_r *)
@@ -1906,7 +1906,7 @@ If[stepsr<=steps\[Theta],
       
       Sln  = (Cos[\[Psi]]+I*Sin[\[Psi]])a*zp*Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]/(2Sqrt[Kc]*\[CapitalSigma]); (* Spin tensor in Kinnersley tetrad *) (*Cos[\[Psi]] and Sin[\[Psi]] comes from expanding Cos[\[Psi]+wp] and Sin[\[Psi]+wp] *)
       Snmpar  = (\[Zeta]/Sqrt[Kc])*vm*vn;
-      Snmbpar = Conjugate[Snm];
+      Snmbpar = Conjugate[Snmpar];
       Snm=-((Cos[\[Psi]]+I*Sin[\[Psi]])(Kc-I a*rp*zp)+(-I*Cos[\[Psi]]+Sin[\[Psi]])Sqrt[Kc]\[Zeta]bar)I*Snmpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);
       Snmb=((Cos[\[Psi]]+I*Sin[\[Psi]])(Kc+I a*rp*zp)+(-I*Cos[\[Psi]]+Sin[\[Psi]])Sqrt[Kc]\[Zeta])I*Snmbpar/(2Sqrt[Kc+rp^2]Sqrt[Kc-a^2*zp^2]);
       Slmbpar = (-(\[Zeta]/Sqrt[Kc]))*vl*vmb;
@@ -1925,7 +1925,7 @@ If[stepsr<=steps\[Theta],
       alpha = -((-rp zp-I a (-2+zp^2))/(2 \[Zeta]^2 Sqrt[2]sin\[Theta]p));
       Scd\[Gamma]ndc = -Sln*2*Re[gamma](*-2*Re[Snmb*(-Conjugate[pi]+Conjugate[alpha]+beta)]*)-Smmb*(-mu+Conjugate[mu]);
       Scd\[Gamma]mbdc = -Sln*(pi+Conjugate[tau])-Snmb*Conjugate[rho]-Slmb*(-Conjugate[gamma]+gamma-mu)-Smmb*(-alpha+Conjugate[beta]);
-      Cdnn  = (Scd\[Gamma]ndc*vn-Sln*2*Re[gamma]*vn-2*Re[Snmb*((Conjugate[alpha]+beta)*vn-mu*vm)]);
+      Cdnn  = (Scd\[Gamma]ndc*vn-Sln*2*Re[gamma]*vn-(Snmb*((Conjugate[alpha]+beta)*vn-mu*vm)+Snm*((alpha+Conjugate[beta])*vn-Conjugate[mu]*vmb))); (* Snmb and Snm are Fourier components, hence they are not complex conjugates *)
       Cdmbmb= (Scd\[Gamma]mbdc*vmb-Snmb*(-pi*vl)-Slmb*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)+Smmb*(-(-alpha+Conjugate[beta])*vmb));
       Cdnmb = (Scd\[Gamma]ndc*vmb+Scd\[Gamma]mbdc*vn-Sln*(Conjugate[tau]*vn-(Conjugate[gamma]-gamma)*vmb)-Snmb*(Conjugate[rho]*vn-mu*vl-(Conjugate[alpha]-beta)*vmb)
         -Snm*(-(-alpha+Conjugate[beta])*vmb)-Snmb*(-Conjugate[pi]*vmb-pi*vm)-Slmb*(2*Re[gamma]*vn)+Smmb*((alpha+Conjugate[beta])*vn-Conjugate[mu]*vmb))/2;
