@@ -5,7 +5,6 @@
 
 (* CreatedBy='Mathematica 13.2' *)
 
-(*CacheID: 234*)
 (* Internal cache information:
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
@@ -4531,7 +4530,7 @@ Cell[BoxData[
             RowBox[{"z1g", "^", "2"}]}], "KKg"], ",", "xaux", ",", "kzg"}], 
          "]"}], "-", 
         RowBox[{
-         FractionBox["2", "\[Pi]"], "ellK", 
+         FractionBox["2", "\[Pi]"],  
          RowBox[{"(", 
           RowBox[{"wz", "+", 
            RowBox[{"\[Pi]", "/", "2"}]}], ")"}], 
@@ -43064,7 +43063,7 @@ Cell[BoxData[
      RowBox[{"If", "[", 
       RowBox[{
        RowBox[{"z1g", "==", "0"}], ",", "\[IndentingNewLine]", 
-       RowBox[{"zsort", 
+       RowBox[{FractionBox["1", "2"], "zsort", 
         RowBox[{"(", 
          RowBox[{
           RowBox[{"Cos", "[", 
@@ -43076,7 +43075,7 @@ Cell[BoxData[
              RowBox[{"wr", ",", "wz"}], "]"}], "]"}]}]}], ")"}]}], 
        "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
        RowBox[{
-        RowBox[{"zsort", 
+        RowBox[{FractionBox["1", "2"], "zsort", 
          RowBox[{"(", 
           RowBox[{
            RowBox[{"Cos", "[", 
@@ -43201,7 +43200,7 @@ Cell[BoxData[
      RowBox[{"If", "[", 
       RowBox[{
        RowBox[{"z1g", "==", "0"}], ",", "\[IndentingNewLine]", 
-       RowBox[{"zsort", 
+       RowBox[{FractionBox["1", "2"], "zsort", 
         RowBox[{"(", 
          RowBox[{
           RowBox[{"Cos", "[", 
@@ -43213,7 +43212,7 @@ Cell[BoxData[
              RowBox[{"wr", ",", "wz"}], "]"}], "]"}]}]}], ")"}]}], 
        "\[IndentingNewLine]", ",", "\[IndentingNewLine]", 
        RowBox[{
-        RowBox[{"zsort", 
+        RowBox[{FractionBox["1", "2"], "zsort", 
          RowBox[{"(", 
           RowBox[{
            RowBox[{"Cos", "[", 
@@ -44524,7 +44523,7 @@ Cell[BoxData[
           RowBox[{"z1g", "^", "2"}]}]]}]]}], ";", "\[IndentingNewLine]", 
      "\[IndentingNewLine]", 
      RowBox[{"\[Chi]z", "=", 
-      RowBox[{"zgfun", "[", 
+      RowBox[{"\[Chi]zfun", "[", 
        RowBox[{"wz", ",", "a", ",", "p", ",", "e", ",", "xg", ",", "const"}], 
        "]"}]}], ";", "\[IndentingNewLine]", 
      RowBox[{"zg", "=", 
@@ -44734,7 +44733,7 @@ Cell[BoxData[
          RowBox[{"1", "-", 
           RowBox[{"z1g", "^", "2"}]}]]}]]}], ";", "\[IndentingNewLine]", 
      RowBox[{"\[Chi]z", "=", 
-      RowBox[{"zgfun", "[", 
+      RowBox[{"\[Chi]zfun", "[", 
        RowBox[{"wz", ",", "a", ",", "p", ",", "e", ",", "xg", ",", "const"}], 
        "]"}]}], ";", "\[IndentingNewLine]", 
      RowBox[{"zg", "=", 
@@ -46986,12 +46985,7 @@ Cell[BoxData[
       RowBox[{"-", 
        RowBox[{"Sum", "[", 
         RowBox[{
-         RowBox[{"If", "[", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"n", "==", "0"}], "&&", 
-            RowBox[{"k", "==", "0"}]}], ",", "0", ",", 
-           RowBox[{
+         RowBox[{
             RowBox[{"Exp", "[", 
              RowBox[{"-", 
               RowBox[{"(", 
@@ -47010,7 +47004,7 @@ Cell[BoxData[
                 RowBox[{
                  RowBox[{"n", "*", "\[CapitalUpsilon]rg"}], "+", 
                  RowBox[{"k", "*", "\[CapitalUpsilon]zg"}], "+", 
-                 "\[CapitalUpsilon]p"}], ")"}]}], ")"}]}]}]}], "]"}], ",", 
+                 "\[CapitalUpsilon]p"}], ")"}]}], ")"}]}]}], ",", 
          RowBox[{"{", 
           RowBox[{"n", ",", 
            RowBox[{"-", "dimr"}], ",", "dimr"}], "}"}], ",", 
@@ -47117,12 +47111,7 @@ Cell[BoxData[
       RowBox[{"-", " ", 
        RowBox[{"Sum", "[", 
         RowBox[{
-         RowBox[{"If", "[", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"n", "==", "0"}], "&&", 
-            RowBox[{"k", "==", "0"}]}], ",", "0", ",", 
-           RowBox[{
+         RowBox[{
             RowBox[{"Exp", "[", 
              RowBox[{"-", 
               RowBox[{"(", 
@@ -47141,7 +47130,7 @@ Cell[BoxData[
                 RowBox[{
                  RowBox[{"n", "*", "\[CapitalUpsilon]rg"}], "+", 
                  RowBox[{"k", "*", "\[CapitalUpsilon]zg"}], "-", 
-                 "\[CapitalUpsilon]p"}], ")"}]}], ")"}]}]}]}], "]"}], ",", 
+                 "\[CapitalUpsilon]p"}], ")"}]}], ")"}]}]}], ",", 
          RowBox[{"{", 
           RowBox[{"n", ",", 
            RowBox[{"-", "dimr"}], ",", "dimr"}], "}"}], ",", 
@@ -53043,14 +53032,14 @@ Cell[BoxData[
        RowBox[{"\[Xi]zortplus", "[", 
         RowBox[{
         "wr", ",", "wz", ",", "\[CapitalUpsilon]g", ",", 
-         "\[Xi]rortpluscoeff"}], "]"}]}], "+", 
+         "\[Xi]zortpluscoeff"}], "]"}]}], "+", 
       RowBox[{
        RowBox[{"Exp", "[", 
         RowBox[{"I", " ", "wp"}], "]"}], 
        RowBox[{"\[Xi]zortminus", "[", 
         RowBox[{
         "wr", ",", "wz", ",", "\[CapitalUpsilon]g", ",", 
-         "\[Xi]rortminuscoeff"}], "]"}]}]}], "/.", 
+         "\[Xi]zortminuscoeff"}], "]"}]}]}], "/.", 
      RowBox[{"wr", "->", 
       RowBox[{"\[Pi]", "/", "5"}]}]}], "/.", 
     RowBox[{"wz", "->", 
@@ -55458,7 +55447,7 @@ Cell[BoxData[{
        RowBox[{
         RowBox[{"(", 
          RowBox[{"\[CapitalUpsilon]\[Phi]ggen", "+", 
-          RowBox[{"q", " ", "\[CapitalUpsilon]\[Phi]sFCgen"}]}], ")"}], 
+          RowBox[{"spar", " ", "q", " ", "\[CapitalUpsilon]\[Phi]sFCgen"}]}], ")"}], 
         "\[Lambda]"}], "+", 
        RowBox[{"\[CapitalDelta]\[Phi]rg", "[", 
         RowBox[{
