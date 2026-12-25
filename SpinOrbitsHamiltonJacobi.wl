@@ -48,9 +48,6 @@ KerrSpinOrbitCorrectionFFParEq::usage = "KerrSpinOrbitCorrectionFFParEq[a, p, e,
 KerrSpinOrbitCorrectionFEParEq::usage = "KerrSpinOrbitCorrectionFEParEq[a, p, e, x, nmax] calculates the linear corrections to the orbits in the fixed eccentricity spin-gauge for nearly equatorial orbits. nmax is the number of terms in the Fourier series.";
 
 
-KerrSpinOrbitCorrectionRParEq::usage = "KerrSpinOrbitCorrectionRParEq[a, p, e, x, nmax] calculates the linear corrections to the orbits in the regular spin-gauge for nearly equatorial orbits. nmax is the number of terms in the Fourier series.";
-
-
 Begin["`Private`"];
 
 
@@ -2798,62 +2795,6 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 \[Delta]r2funFEeq[a_,p_,e_,x_]:=\[Delta]pfunFEeq[a,p,e,x]/(1+e)
 
 
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge*)
-
-
-\[Delta]pfunReq[a_,p_,e_,x_]:=Module[{r1g,r2g,r3g,rp,EEg,dEdp,dEde,\[Delta]EE,\[Delta]r41,krg,ellK,ellEc,\[Phi],ellFsqr,ellEsqr},
-	r1g=p/(1-e);
-	r2g=p/(1+e);
-	r3g=2/(1-EEg^2)-(r1g+r2g);
-	rp=1+Sqrt[1-a^2];
-	
-	EEg=EEgfuneq[a,p,e,x];
-	dEdp=dEEdpfuneq[a,p,e,x];
-	dEde=dEEdefuneq[a,p,e,x];
-	\[Delta]EE=\[Delta]EEfunDHeq[a,p,e,x];
-	\[Delta]r41=\[Delta]r41funeq[a,p,e,x];
-	
-	krg=((r1g-r2g)r3g)/(r2g(r1g-r3g));
-	ellK=EllipticK[krg];
-	ellEc=EllipticE[krg];
-	\[Phi]=ArcSin[Sqrt[(r2g (r3g-rp))/(r3g (r2g-rp))]];
-	ellFsqr=Sqrt[(rp(-rp+r1g)(-rp+r2g)(-rp+r3g))]/Sqrt[r2g (r1g-r3g)]EllipticF[\[Phi],krg];
-	ellEsqr=Sqrt[(rp(-rp+r1g)(-rp+r2g)(-rp+r3g))]/Sqrt[r2g (r1g-r3g)]EllipticE[\[Phi],krg];
-	
-	-((a (-1+e^2) (4 dEde (-1+e^2)^2 EEg+(1+(-6+e) e) (-1+EEg^2)^2 p) (r1g-r2g) (r1g-r3g) (ellK r1g^2 r2g r3g^2+(2 ellEc ellFsqr (r1g-r3g)+ellK r1g r3g+2 ellEsqr ellK (-r1g+r3g)) (r2g r3g+r1g (r2g+r3g)) rp-ellK (2 r2g r3g^2+r1g^2 (2 r2g+r3g)+r1g r3g (3 r2g+r3g)) rp^2+ellK (2 r2g r3g+r1g (2 r2g+r3g)) rp^3))/(3 r1g r2g r3g rp ((-3+e-4 dEdp (-1+e^2) EEg-2 (-3+e) EEg^2+(-3+e) EEg^4) p ((-1+e)^2 ellEc ellFsqr r1g r2g (r1g-r3g)-(-1+e)^2 ellEsqr ellK r1g r2g (r1g-r3g)-(-1+e)^2 ellEc ellFsqr r1g (r1g-r3g)^2+(-1+e)^2 ellEsqr ellK r1g (r1g-r3g)^2+(1+e)^2 ellEc ellFsqr r2g (r1g-r3g) r3g-(1+e)^2 ellEsqr ellK r2g (r1g-r3g) r3g+(-1+e)^2 ellK r1g (r1g-r2g) (r1g-rp) rp+(1+e)^2 ellK (r1g-r2g) r3g (r3g-rp) rp)+(4 dEde (-1+e^2)^2 EEg+(1+(-6+e) e) (-1+EEg^2)^2 p) ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2))))+(4 (-1+e^2) EEg p ((-1+e)^2 ellEc ellFsqr r1g r2g (r1g-r3g)-(-1+e)^2 ellEsqr ellK r1g r2g (r1g-r3g)-(-1+e)^2 ellEc ellFsqr r1g (r1g-r3g)^2+(-1+e)^2 ellEsqr ellK r1g (r1g-r3g)^2+(1+e)^2 ellEc ellFsqr r2g (r1g-r3g) r3g-(1+e)^2 ellEsqr ellK r2g (r1g-r3g) r3g+(-1+e)^2 ellK r1g (r1g-r2g) (r1g-rp) rp+(1+e)^2 ellK (r1g-r2g) r3g (r3g-rp) rp) \[Delta]EE)/((-3+e-4 dEdp (-1+e^2) EEg-2 (-3+e) EEg^2+(-3+e) EEg^4) p ((-1+e)^2 ellEc ellFsqr r1g r2g (r1g-r3g)-(-1+e)^2 ellEsqr ellK r1g r2g (r1g-r3g)-(-1+e)^2 ellEc ellFsqr r1g (r1g-r3g)^2+(-1+e)^2 ellEsqr ellK r1g (r1g-r3g)^2+(1+e)^2 ellEc ellFsqr r2g (r1g-r3g) r3g-(1+e)^2 ellEsqr ellK r2g (r1g-r3g) r3g+(-1+e)^2 ellK r1g (r1g-r2g) (r1g-rp) rp+(1+e)^2 ellK (r1g-r2g) r3g (r3g-rp) rp)+(4 dEde (-1+e^2)^2 EEg+(1+(-6+e) e) (-1+EEg^2)^2 p) ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2))-(2 (-1+e^2) (r1g-r2g) (r1g-r3g) (-((4 dEde (-1+e^2)^2 EEg+(1+(-6+e) e) (-1+EEg^2)^2 p) (ellEc ellFsqr (r1g-r3g)+ellEsqr ellK (-r1g+r3g)+ellK (r1g-rp) (r3g-rp)))+1/((r1g-r2g) (r1g-r3g)) (-1+EEg^2)^2 p ((-1+e)^2 ellEc ellFsqr r1g r2g (r1g-r3g)-(-1+e)^2 ellEsqr ellK r1g r2g (r1g-r3g)-(-1+e)^2 ellEc ellFsqr r1g (r1g-r3g)^2+(-1+e)^2 ellEsqr ellK r1g (r1g-r3g)^2+(1+e)^2 ellEc ellFsqr r2g (r1g-r3g) r3g-(1+e)^2 ellEsqr ellK r2g (r1g-r3g) r3g+(-1+e)^2 ellK r1g (r1g-r2g) (r1g-rp) rp+(1+e)^2 ellK (r1g-r2g) r3g (r3g-rp) rp)) \[Delta]r41)/((-3+e-4 dEdp (-1+e^2) EEg-2 (-3+e) EEg^2+(-3+e) EEg^4) p ((-1+e)^2 ellEc ellFsqr r1g r2g (r1g-r3g)-(-1+e)^2 ellEsqr ellK r1g r2g (r1g-r3g)-(-1+e)^2 ellEc ellFsqr r1g (r1g-r3g)^2+(-1+e)^2 ellEsqr ellK r1g (r1g-r3g)^2+(1+e)^2 ellEc ellFsqr r2g (r1g-r3g) r3g-(1+e)^2 ellEsqr ellK r2g (r1g-r3g) r3g+(-1+e)^2 ellK r1g (r1g-r2g) (r1g-rp) rp+(1+e)^2 ellK (r1g-r2g) r3g (r3g-rp) rp)+(4 dEde (-1+e^2)^2 EEg+(1+(-6+e) e) (-1+EEg^2)^2 p) ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2))
-]
-
-
-\[Delta]efunReq[a_,p_,e_,x_]:=Module[{r1g,r2g,r3g,rp,EEg,dEdp,dEde,\[Delta]EE,\[Delta]r41,krg,ellK,ellEc,\[Phi],ellFsqr,ellEsqr},
-	r1g=p/(1-e);
-	r2g=p/(1+e);
-	r3g=2/(1-EEg^2)-(r1g+r2g);
-	rp=1+Sqrt[1-a^2];
-	
-	EEg=EEgfuneq[a,p,e,x];
-	dEdp=dEEdpfuneq[a,p,e,x];
-	dEde=dEEdefuneq[a,p,e,x];
-	\[Delta]EE=\[Delta]EEfunDHeq[a,p,e,x];
-	\[Delta]r41=\[Delta]r41funeq[a,p,e,x];
-	
-	krg=((r1g-r2g)r3g)/(r2g(r1g-r3g));
-	ellK=EllipticK[krg];
-	ellEc=EllipticE[krg];
-	\[Phi]=ArcSin[Sqrt[(r2g (r3g-rp))/(r3g (r2g-rp))]];
-	ellFsqr=Sqrt[(rp(-rp+r1g)(-rp+r2g)(-rp+r3g))]/Sqrt[r2g (r1g-r3g)]EllipticF[\[Phi],krg];
-	ellEsqr=Sqrt[(rp(-rp+r1g)(-rp+r2g)(-rp+r3g))]/Sqrt[r2g (r1g-r3g)]EllipticE[\[Phi],krg];
-	
-	-((a (-1+e^2) (-4 dEdp EEg+4 dEdp e^2 EEg+3 (-1+EEg^2)^2-e (-1+EEg^2)^2) (r1g-r2g) (r1g-r3g) (ellK r1g^2 r2g r3g^2+(2 ellEc ellFsqr (r1g-r3g)+ellK r1g r3g+2 ellEsqr ellK (-r1g+r3g)) (r2g r3g+r1g (r2g+r3g)) rp-ellK (2 r2g r3g^2+r1g^2 (2 r2g+r3g)+r1g r3g (3 r2g+r3g)) rp^2+ellK (2 r2g r3g+r1g (2 r2g+r3g)) rp^3))/(6 r1g r2g r3g rp (-2 dEde (-1+e^2) EEg ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2)+p (-ellEc ellFsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+ellK (ellEsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+(r1g-r2g) rp ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g^2+2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r3g (r3g-rp)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g rp))))))-(2 (-1+e^2) EEg (-((-1+e) ellEc ellFsqr r1g (r1g-r2g) (r1g-r3g))+(-1+e) ellEsqr ellK r1g (r1g-r2g) (r1g-r3g)+ellEc ellFsqr ((-1+e) r1g+r2g+e r2g) (r1g-r3g) r3g-ellEsqr ellK ((-1+e) r1g+r2g+e r2g) (r1g-r3g) r3g+ellK (r1g-r2g) rp ((-1+e) r1g^2+(1+e) r3g (r3g-rp)+r1g (rp-e rp))) \[Delta]EE)/(-2 dEde (-1+e^2) EEg ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2)+p (-ellEc ellFsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+ellK (ellEsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+(r1g-r2g) rp ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g^2+2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r3g (r3g-rp)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g rp))))-((-1+e^2) (-4 dEdp (-1+e^2) EEg ellEc ellFsqr (r1g-r2g) (r1g-r3g)^2+4 dEdp (-1+e^2) EEg ellEsqr ellK (r1g-r2g) (r1g-r3g)^2+2 ellEc ellFsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+4 dEdp (-1+e^2) EEg ellK (r1g-r2g) (r1g-r3g) (r1g-rp) (-r3g+rp)-ellK (2 ellEsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+(r1g-r2g) (-((-3+e) r1g (r1g-r3g) r3g)+2 ((-2+e) r1g^2+2 r3g^2) rp-2 ((-2+e) r1g+2 r3g) rp^2))-EEg^4 (-2 ellEc ellFsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+ellK (2 ellEsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+(r1g-r2g) (-((-3+e) r1g (r1g-r3g) r3g)+2 ((-2+e) r1g^2+2 r3g^2) rp-2 ((-2+e) r1g+2 r3g) rp^2)))-2 EEg^2 (2 ellEc ellFsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+ellK (-2 ellEsqr (r1g-r3g) ((-2+e) r1g^2-2 r2g r3g-(-2+e) r1g (r2g+r3g))+(r1g-r2g) ((-3+e) r1g (r1g-r3g) r3g-2 ((-2+e) r1g^2+2 r3g^2) rp+2 ((-2+e) r1g+2 r3g) rp^2)))) \[Delta]r41)/(-2 dEde (-1+e^2) EEg ((ellEc ellFsqr-ellEsqr ellK) (r1g-r3g) ((-1+e) r1g^2-(1+e) r2g r3g-(-1+e) r1g (r2g+r3g))-ellK (r1g-r2g) ((-1+e) r1g^2+(1+e) r3g^2) rp+ellK (r1g-r2g) ((-1+e) r1g+r3g+e r3g) rp^2)+p (-ellEc ellFsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+ellK (ellEsqr (r1g-r3g) ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g (r1g-r2g)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g r3g-2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r2g r3g)+(r1g-r2g) rp ((2 dEdp (-1+e)^2 EEg-(-1+EEg^2)^2) r1g^2+2 (dEdp (1+e)^2 EEg-(-1+EEg^2)^2) r3g (r3g-rp)+(-2 dEdp (-1+e)^2 EEg+(-1+EEg^2)^2) r1g rp))))
-]	
-
-
-\[Delta]r1funReq[a_,p_,e_,x_]:=\[Delta]pfunReq[a,p,e,x]/(1-e)+p*\[Delta]efunReq[a,p,e,x]/(1-e)^2
-
-
-\[Delta]r2funReq[a_,p_,e_,x_]:=\[Delta]pfunReq[a,p,e,x]/(1+e)-p*\[Delta]efunReq[a,p,e,x]/(1+e)^2
-
-
 (* ::Section::Closed:: *)
 (*Shift frequencies - fixed turning points (on average)*)
 
@@ -4586,54 +4527,6 @@ freqdev\[Phi][a_,p_,e_,xg_]:=Module[{sgn,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg
 ]
 
 
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge*)
-
-
-\[Delta]YroverYrgsparReq[wr_,a_,p_,e_,x_]:=Module[{EEg,Lzg,KKg,\[Delta]EE,\[Delta]Lz,\[Delta]KK,r1g,r2g,r3g,rg,zg,Yrg,\[CapitalDelta],Rrg,r1spar,r2spar,dVrgdEg,dVrgdLzg,dVrgdKg,fraux2,fraux0,fraux,fauxdC},
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-	KKg=(Lzg-a EEg)^2;
-	\[Delta]EE=RealSign[x](\[Delta]EEfunDHeq[a,p,e,x]+dEEdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dEEdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]Lz=RealSign[x](\[Delta]LzfunDHeq[a,p,e,x]+dLzdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dLzdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]KK=2(Lzg-a EEg)(\[Delta]Lz-a \[Delta]EE);
-
-	r1g=p/(1-e);
-	r2g=p/(1+e);
-	r3g=2/(1-EEg^2)-(r1g+r2g);
-
-	rg=rgICr1gfuneq[wr,a,p,e,x];
-
-	Yrg=Sqrt[(1-EEg^2)(rg-r3g)rg];
-	\[CapitalDelta]=(a^2-2rg+rg^2);
-	Rrg=(a^2*EEg-a*Lzg+EEg*rg^2);
-
-	r1spar=RealSign[x]*\[Delta]r1funReq[a,p,e,x];
-	r2spar=RealSign[x]*\[Delta]r2funReq[a,p,e,x];
-
-	dVrgdEg=2(rg^2+a^2)Rrg;
-	dVrgdLzg=-2a*Rrg;
-	dVrgdKg=-\[CapitalDelta];
-
-	fraux2=Yrg/Sqrt[KKg] (EEg-(2 EEg KKg)/(KKg+rg^2)-(2 rg^2Rrg)/rg^4+Rrg/rg^2);
-	fraux0=(Sqrt[KKg]*\[CapitalDelta]*Rrg)/((KKg+rg^2)(-rg+r1g)(rg-r2g)Yrg)+(a*\[CapitalDelta]*RealSign[Lzg-a EEg])/((-rg+r1g)(rg-r2g)Yrg)+(rg*Rrg(KKg(-1+rg)+a(a-2a*EEg^2+2EEg*Lzg)rg+rg^2(-3+2(1-EEg^2)rg))KKg)/(Sqrt[KKg]rg^2*(KKg+rg^2)(rg-r1g)(rg-r2g)Yrg)-(r1spar-r2spar+(r1spar+r2spar)Sin\[Chi]rICr1gfuneq[wr,a,p,e,x])((r1g-r2g)Yrg)/(4(r1g-rg)(rg-r2g));
-	fraux=((r1spar+r2spar)/2+(r1spar-r2spar)/2*Sin\[Chi]rICr1gfuneq[wr,a,p,e,x])((1-EEg^2)(2 rg-r3g))/(2Yrg);
-	fauxdC=(\[Delta]EE*dVrgdEg+\[Delta]Lz*dVrgdLzg+\[Delta]KK*dVrgdKg)/(2(-rg+r1g) (rg-r2g) Yrg);
-
-	1/Yrg(fraux0+fraux2+fraux+fauxdC)
-]
-
-
-\[Delta]YroverYrgsparRcoeffeq[nmax_,a_,p_,e_,x_]:=Module[{stepsr,wrlist,ExpniTable},
-	stepsr=4*nmax;
-	ExpniTable=Table[N[Exp[-2Pi*I*n*(i-1/2)/stepsr],Precision[{a,p,e,x}]],{n,-nmax,nmax},{i,1,stepsr}];
-
-	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
-
-	Chop[(ExpniTable . \[Delta]YroverYrgsparReq[wrlist,a,p,e,x]) /(stepsr),10^-16]
-]
-
-
 (* ::Subsection::Closed:: *)
 (*Functions for \[Xi]z - parallel component of the spin*)
 
@@ -5222,22 +5115,6 @@ dvspard\[Lambda]Fourier[wr_,wz_,coeff_]:=Module[{dimr,dimz},
 ]
 
 
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge - equatorial plane*)
-
-
-\[Delta]rsparRfuneq[wr_,a_,p_,e_,x_,coeff_]:=Module[{EEg,Lzg,r1spar,r2spar,rspar},
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-
-	r1spar=RealSign[x]*\[Delta]r1funReq[a,p,e,x];
-	r2spar=RealSign[x]*\[Delta]r2funReq[a,p,e,x];
-
-	rspar=1/2(r1spar+r2spar)+1/2(r1spar-r2spar)Sin\[Chi]rICr1gfuneq[wr,a,p,e,x];
-	rspar-drgdwrICr1gfuneq[wr,a,p,e,x]Re[\[Xi]rpareq[wr,coeff]]
-]
-
-
 (* ::Subsection::Closed:: *)
 (*Radial and polar velocities *)
 
@@ -5432,40 +5309,6 @@ drsparFEd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeff_]:=Module[{EEg,Lzg,KKg,\[Delta]EE,
 ]
 
 
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge - equatorial plane*)
-
-
-drsparRd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeff_]:=Module[{EEg,Lzg,KKg,\[Delta]EE,\[Delta]Lz,\[Delta]KK,r1g,r2g,r3g,\[Chi]r,r1spar,r2spar,rg,rspar,\[CapitalDelta]rg,Rrg,Yrg,dVrgdrg,dVrgdEg,dVrgdLzg,dVrgdKg},
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-	KKg=(Lzg-a EEg)^2;
-	\[Delta]EE=RealSign[x]*(\[Delta]EEfunDHeq[a,p,e,x]+dEEdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dEEdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]Lz=RealSign[x]*(\[Delta]LzfunDHeq[a,p,e,x]+dLzdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dLzdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]KK=2(Lzg-a EEg)(\[Delta]Lz-a \[Delta]EE);
-
-	r1g=p/(1-e);
-	r2g=p/(1+e);
-	r3g=2/(1-EEg^2)-(r1g+r2g);
-
-	r1spar=RealSign[x]*\[Delta]r1funReq[a,p,e,x];
-	r2spar=RealSign[x]*\[Delta]r2funReq[a,p,e,x];
-
-	rg=rgICr1gfuneq[wr,a,p,e,x];
-	rspar=1/2(r1spar+r2spar)+1/2(r1spar-r2spar)Sin\[Chi]rICr1gfuneq[wr,a,p,e,x];
-
-	\[CapitalDelta]rg=(a^2-2rg+rg^2);
-	Rrg=(-a*Lzg+EEg(a^2+rg^2));
-	Yrg=Sqrt[(1-EEg^2)(rg-r3g)rg];
-	dVrgdrg=2(1-rg)(KKg+rg^2)-2rg*\[CapitalDelta]rg+4EEg*rg*Rrg;
-	dVrgdEg=2(rg^2+a^2)Rrg;
-	dVrgdLzg=-2a*Rrg;
-	dVrgdKg=-\[CapitalDelta]rg;
-
-	-1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) (\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))+(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
-]
-
-
 (* ::Subsection::Closed:: *)
 (*Coordinate time velocity*)
 
@@ -5611,39 +5454,6 @@ dtsparFEd\[Lambda]coefffuneq[nmax_,a_,p_,e_,x_,coeffrad_]:=Module[{stepsr,wrlist
 ]
 
 
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge - equatorial plane*)
-
-
-dtsparRd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeffrad_]:=Module[{EEg,Lzg,\[Delta]EE,\[Delta]Lz,rg,\[CapitalDelta]rg,Rrg,dVtrgdrg,dVtrgdEg,dVtrgdLzg,dVtzgdEg},
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-	\[Delta]EE=RealSign[x]*(\[Delta]EEfunDHeq[a,p,e,x]+dEEdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dEEdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]Lz=RealSign[x]*(\[Delta]LzfunDHeq[a,p,e,x]+dLzdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dLzdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	rg=rgICr1gfuneq[wr,a,p,e,x];
-
-	\[CapitalDelta]rg=(a^2-2rg+rg^2);
-	Rrg=(a^2EEg-a*Lzg+EEg rg^2);
-
-	dVtrgdrg=(2a*Lzg(rg^2-a^2))/\[CapitalDelta]rg^2+(4EEg*rg(a^2+rg^2))/\[CapitalDelta]rg-(2EEg(rg-1)(a^2+rg^2)^2)/\[CapitalDelta]rg^2;
-	dVtrgdEg=(a^2+rg^2)^2/\[CapitalDelta]rg;
-	dVtrgdLzg=-((2a*rg)/\[CapitalDelta]rg);
-	dVtzgdEg=-a^2 ;
-
-	dVtrgdrg*\[Delta]rsparRfuneq[wr,a,p,e,x,coeffrad]+(\[Delta]EE*dVtrgdEg+\[Delta]Lz*dVtrgdLzg)+(\[Delta]EE*dVtzgdEg)-rg^2/2*\[CapitalGamma]t12ICr1gfuneq[wr,a,p,e,x]
-]
-
-
-dtsparRd\[Lambda]coefffuneq[nmax_,a_,p_,e_,x_,coeffrad_]:=Module[{stepsr,wrlist,ExpniTable},
-	stepsr=4*nmax;
-	ExpniTable=Table[N[Exp[2Pi*I*n*(i-1/2)/stepsr],Precision[{a,p,e,x}]],{n,-nmax,nmax},{i,1,stepsr}];
-
-	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
-
-	Chop[(ExpniTable . dtsparRd\[Lambda]funeq[wrlist,a,p,e,x,coeffrad])/(stepsr),10^-16]
-]
-
-
 (* ::Subsection::Closed:: *)
 (*Azimuthal velocity*)
 
@@ -5782,38 +5592,6 @@ d\[Phi]sparFEd\[Lambda]coefffuneq[nmax_,a_,p_,e_,x_,coeffrad_]:=Module[{stepsr,w
 	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
 
 	Chop[(ExpniTable . d\[Phi]sparFEd\[Lambda]funeq[wrlist,a,p,e,x,coeffrad])/(stepsr),10^-16]
-]
-
-
-(* ::Subsubsection::Closed:: *)
-(*Regular gauge - equatorial plane*)
-
-
-d\[Phi]sparRd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeffrad_]:=Module[{EEg,Lzg,\[Delta]EE,\[Delta]Lz,rg,\[CapitalDelta]rg,dV\[Phi]rgdrg,dV\[Phi]rgdEg,dV\[Phi]rgdLzg},
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-	\[Delta]EE=RealSign[x]*(\[Delta]EEfunDHeq[a,p,e,x]+dEEdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dEEdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]Lz=RealSign[x]*(\[Delta]LzfunDHeq[a,p,e,x]+dLzdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dLzdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-
-	rg=rgICr1gfuneq[wr,a,p,e,x];
-
-	\[CapitalDelta]rg=(a^2-2rg+rg^2);
-
-	dV\[Phi]rgdrg=(2a*EEg*rg)/\[CapitalDelta]rg-(2a(rg-1)(-a*Lzg+EEg(a^2+rg^2)))/\[CapitalDelta]rg^2;
-	dV\[Phi]rgdEg=(2a*rg)/\[CapitalDelta]rg;
-	dV\[Phi]rgdLzg=-(a^2/\[CapitalDelta]rg);
-
-	dV\[Phi]rgdrg*\[Delta]rsparRfuneq[wr,a,p,e,x,coeffrad]+(\[Delta]EE*dV\[Phi]rgdEg+\[Delta]Lz*dV\[Phi]rgdLzg)+\[Delta]Lz-rg^2/2*\[CapitalGamma]\[Phi]12ICr1gfuneq[wr,a,p,e,x]
-]
-
-
-d\[Phi]sparRd\[Lambda]coefffuneq[nmax_,a_,p_,e_,x_,coeffrad_]:=Module[{stepsr,wrlist,ExpniTable},
-	stepsr=4*nmax;
-	ExpniTable=Table[N[Exp[2Pi*I*n*(i-1/2)/stepsr],Precision[{a,p,e,x}]],{n,-nmax,nmax},{i,1,stepsr}];
-
-	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
-
-	Chop[(ExpniTable . d\[Phi]sparRd\[Lambda]funeq[wrlist,a,p,e,x,coeffrad])/(stepsr),10^-16]
 ]
 
 
@@ -7342,88 +7120,6 @@ KerrSpinOrbitCorrectionFEParEq[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&)]:=M
 	dtspard\[Lambda][wr_]:=dtsparFEd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
 	d\[Phi]spard\[Lambda][wr_]:=d\[Phi]sparFEd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
 	drspard\[Lambda][wr_]:=drsparFEd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
-			
-	<|
-	 "OrbitalElements"->{a,p,e,x},
-	 "Eg"->EEg,
-	 "Lzg"->Lzg,
-	 "Kg"->KKg,
-	 "Es"->\[Delta]EE,
-	 "Jzs"->\[Delta]Lz,
-	 "MinoFrequenciesGeo"->{\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]\[Phi]g},
-	 "BLFrequenciesGeo"->{\[CapitalUpsilon]rg/\[CapitalUpsilon]tg,\[CapitalUpsilon]\[Phi]g/\[CapitalUpsilon]tg},
-	 "MinoFrequenciesCorrection"->{\[CapitalUpsilon]ts,\[CapitalUpsilon]rs,\[CapitalUpsilon]\[Phi]s},
-	 "BLFrequenciesCorrection"->{\[CapitalUpsilon]rs/\[CapitalUpsilon]tg-\[CapitalUpsilon]rg/\[CapitalUpsilon]tg^2*\[CapitalUpsilon]ts,\[CapitalUpsilon]\[Phi]s/\[CapitalUpsilon]tg-\[CapitalUpsilon]\[Phi]g/\[CapitalUpsilon]tg^2*\[CapitalUpsilon]ts},
-	 (*Keys purely oscillatory part geodesic coordinate time and azimuthal trajectories*)
-	 "\[CapitalDelta]trg"->Function[{wr},\[CapitalDelta]trg[wr]],
-	 "\[CapitalDelta]\[Phi]rg"->Function[{wr},\[CapitalDelta]\[Phi]rg[wr]],
-	 (*Keys corrections trajectories*)
-	 "\[CapitalDelta]\[Delta]tpar"->Function[{wr},\[CapitalDelta]tspar[wr]],
-	 "\[Delta]rpar"->Function[{wr},\[Delta]rpar[wr]],
-	 "\[CapitalDelta]\[Delta]\[Phi]par"->Function[{wr},\[CapitalDelta]\[Phi]spar[wr]],
-	 (*Keys corrections velocities*)
-	 "\[Delta]vtpar"->Function[{wr},dtspard\[Lambda][wr]],
-	 "\[Delta]vrpar"->Function[{wr},drspard\[Lambda][wr]],
-	 "\[Delta]v\[Phi]par"->Function[{wr},d\[Phi]spard\[Lambda][wr]]
-	|>
-]
-
-
-(* ::Subsection::Closed:: *)
-(*Regular gauge*)
-
-
-KerrSpinOrbitCorrectionRParEq[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&)]:=Module[{EEg,Lzg,KKg,constmot,\[CapitalUpsilon]tg,\[CapitalUpsilon]rg,\[CapitalUpsilon]\[Phi]g,\[Delta]EE,\[Delta]Lz,\[Delta]KK,\[Delta]constmot,\[CapitalUpsilon]ts,\[CapitalUpsilon]rs,\[CapitalUpsilon]\[Phi]s,stepsr,\[CapitalDelta]tspar,\[CapitalDelta]\[Phi]spar,\[Delta]rpar,
-	ExpniTable,\[Xi]rparcoeffeq,dtrgd\[Lambda]coeffeq,d\[Phi]rgd\[Lambda]coeffeq,wrlist,dtspard\[Lambda]coeffeq,d\[Phi]spard\[Lambda]coeffeq,\[CapitalDelta]trg,\[CapitalDelta]\[Phi]rg,dtspard\[Lambda],drspard\[Lambda],d\[Phi]spard\[Lambda]},
-	(* geodesic constants of motion *)
-	EEg=EEgfuneq[a,p,e,x];
-	Lzg=Lzgfuneq[a,p,e,x];
-	KKg=(Lzg-a EEg)^2;
-	constmot={EEg,Lzg,KKg};
-	
-	(* geodesic frequencies *)
-	\[CapitalUpsilon]tg=\[CapitalUpsilon]tgrfuneq[a,p,e,x]+\[CapitalUpsilon]tgzfuneq[a,p,e,x];
-	\[CapitalUpsilon]rg=\[CapitalUpsilon]rgfuneq[a,p,e,x];
-	\[CapitalUpsilon]\[Phi]g=\[CapitalUpsilon]\[Phi]grfuneq[a,p,e,x]+\[CapitalUpsilon]\[Phi]gzfuneq[a,p,e,x];
-	
-	(* spin correction constants of motion *)
-	\[Delta]EE=RealSign[x](\[Delta]EEfunDHeq[a,p,e,x]+dEEdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dEEdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]Lz=RealSign[x](\[Delta]LzfunDHeq[a,p,e,x]+dLzdpfuneq[a,p,e,x]\[Delta]pfunReq[a,p,e,x]+dLzdefuneq[a,p,e,x]\[Delta]efunReq[a,p,e,x]);
-	\[Delta]constmot={\[Delta]EE,\[Delta]Lz};
-	  
-	(* steps for numerical integration *)
-	stepsr=4*nmax;
-	(* matrices of discrete Fourier transform *)
-	ExpniTable=Table[N[Exp[2Pi*I*n*(i-1/2)/stepsr],Precision[{a,p,e,x}]],{n,-nmax,nmax},{i,1,stepsr}];
-	
-	wrlist=Table[wr,{wr,2Pi/(stepsr)/2,2Pi,2Pi/(stepsr)}];
-  
-	(* Fourier coeffients geodesic functions *)
-	dtrgd\[Lambda]coeffeq=VtrgcoeffICr1geq[nmax,a,p,e,x];	
-	d\[Phi]rgd\[Lambda]coeffeq=V\[Phi]rgcoeffICr1geq[nmax,a,p,e,x];
-	
-	Print["Calculating \!\(\*SubscriptBox[\(\[Xi]\), \(r\)]\) Fourier coefficients"];
-	\[Xi]rparcoeffeq=\[Delta]YroverYrgsparRcoeffeq[nmax,a,p,e,x];
-	
-	(* spin correction radial and polar frequencies *)
-	\[CapitalUpsilon]rs=\[CapitalUpsilon]rg*\[Xi]rparcoeffeq[[nmax+1]];
-	Print["Calculating Fourier coefficients of \!\(\*SubscriptBox[\(dt\), \(s\)]\)/d\[Lambda]"];
-	dtspard\[Lambda]coeffeq=dtsparRd\[Lambda]coefffuneq[nmax,a,p,e,x,\[Xi]rparcoeffeq];
-	\[CapitalUpsilon]ts=dtspard\[Lambda]coeffeq[[nmax+1]];
-	Print["Calculating Fourier coefficients of \!\(\*SubscriptBox[\(d\[Phi]\), \(s\)]\)/d\[Lambda]"];
-	d\[Phi]spard\[Lambda]coeffeq=d\[Phi]sparRd\[Lambda]coefffuneq[nmax,a,p,e,x,\[Xi]rparcoeffeq];
-	\[CapitalUpsilon]\[Phi]s=d\[Phi]spard\[Lambda]coeffeq[[nmax+1]];
-	
-	\[CapitalDelta]trg[wr_]:=\[CapitalDelta]trgfun[wr,dtrgd\[Lambda]coeffeq,\[CapitalUpsilon]rg];
-	\[CapitalDelta]\[Phi]rg[wr_]:=\[CapitalDelta]\[Phi]rgfun[wr,d\[Phi]rgd\[Lambda]coeffeq,\[CapitalUpsilon]rg];
-	
-	\[CapitalDelta]tspar[wr_]:=\[CapitalDelta]spareq[wr,\[CapitalUpsilon]rg,\[CapitalUpsilon]rs,dtspard\[Lambda]coeffeq,dtrgd\[Lambda]coeffeq];
-	\[CapitalDelta]\[Phi]spar[wr_]:=\[CapitalDelta]spareq[wr,\[CapitalUpsilon]rg,\[CapitalUpsilon]rs,d\[Phi]spard\[Lambda]coeffeq,d\[Phi]rgd\[Lambda]coeffeq];
-	\[Delta]rpar[wr_]:=\[Delta]rsparRfuneq[wr,a,p,e,x,\[Xi]rparcoeffeq];
-	
-	dtspard\[Lambda][wr_]:=dtsparRd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
-	d\[Phi]spard\[Lambda][wr_]:=d\[Phi]sparRd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
-	drspard\[Lambda][wr_]:=drsparRd\[Lambda]funeq[wr,a,p,e,x,\[Xi]rparcoeffeq];
 			
 	<|
 	 "OrbitalElements"->{a,p,e,x},
