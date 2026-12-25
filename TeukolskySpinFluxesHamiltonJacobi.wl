@@ -2183,7 +2183,7 @@ TeukolskySpinModeCorrectionNearEq[l_,m_,n_,orbitCorrection_]:=Module[{a,p,e,x,h1
     S\[Theta]mb = Smmb/(Sqrt[2]*\[Zeta]);
 
     rp1  = \[Delta]rpar[[iwr]]; (* Corrections to the radial coordinate and velocity at the two mirror points. \[Delta]z = \[Delta]vz = 0 *)
-    Urp1 = -\[Delta]Vrpar[[iwr]]; (* The key "\[Delta]vrpar" of the FE, FF and DH nearly equatorial orbits follows the sign convention of orbits starting at periastron. Since these orbits start at apoastron, the correction to dr/d\[Lambda] is -"\[Delta]vrpar" (equivalent to the factor Exp[I wr0] with wr0 = \[Pi] in WASP, https://github.com/gabriel-andres-piovano/WASP) *)
+    Urp1 = \[Delta]Vrpar[[iwr]]; (* "\[Delta]vrpar" is the correction to dr/d\[Lambda] of an orbit starting at apoastron. For comparison, see the factor Exp[I wr0] with wr0 = \[Pi] in WASP, https://github.com/gabriel-andres-piovano/WASP *)
     \[CapitalSigma]1 = 2*rp*rp1; (* Linear correction to \[CapitalSigma] *)
 
     exp1 = I*((\[Omega]*\[CapitalDelta]tspar[[iwr]]-m*\[CapitalDelta]\[Phi]spar[[iwr]])+\[Omega]1*\[CapitalDelta]trglist[[iwr]]);(* Linear parts of the exponential terms with \[CapitalDelta]t and \[CapitalDelta]\[Phi] *)

@@ -2983,9 +2983,12 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 	argzgcc=(r3g+I a zg)/(r2g+I a zg) (r1g-r2g)/(r1g-r3g);
 	Lzred=Lzg-a EEg;
 	aux=a^2(1-EEg^2)+Lzg^2;
+	dVzgdEg=2a(1-zg^2)Zzg;
+	dVzgdLzg=-2Zzg;
+	dVzgdKg=1-zg^2;
 	
 	If[z1g==0,
-		(a RealSign[Lzg-a EEg])/aux^(1/2) (Lzg /(aux Lzred)+1/(3 r1g^2 r2g  r3g^2) (-2(r1g-r3g) (r2g r3g+r1g (r2g+r3g)) EllipticE[krg]/EllipticK[krg]+r1g ((r2g-r3g) r3g+r1g (2 r2g+r3g))))+RealSign[Lzg]/(2*z2g*z2g^2)(2a(-2 a EEg+Lzg)\[Delta]const[[1]]+2a*EEg*\[Delta]const[[2]]+\[Delta]const[[3]])
+		(a RealSign[Lzg-a EEg])/aux^(1/2) (Lzg /(aux Lzred)+1/(3 r1g^2 r2g  r3g^2) (-2(r1g-r3g) (r2g r3g+r1g (r2g+r3g)) EllipticE[krg]/EllipticK[krg]+r1g ((r2g-r3g) r3g+r1g (2 r2g+r3g))))+1/(2*z2g*z2g^2)(2a(-2 a EEg+Lzg)\[Delta]const[[1]]+2a*EEg*\[Delta]const[[2]]+\[Delta]const[[3]])
 		,
 		Sec[\[Chi]z]^2/Yzg^3((a(1-zg^2))/z1g^2 ((Sqrt[KKg] Zzg)/(KKg-a^2zg^2)-RealSign[-a EEg+Lzg])+(Sin[\[Chi]z]Zzg(a^2(1-EEg^2)(2 zg^2-z1g^2)-z2g^2))/(Sqrt[KKg](r2g^2+a^2 zg^2)(r3g^2+a^2 zg^2)) ((r2g-r3g) /(2ellK z1g) Re[EllipticPi[argzgcc,krg](-I r2g r3g-a(r2g+r3g)zg+I a^2 zg^2)+EllipticPi[argzg,krg](I r2g r3g-a(r2g+r3g)zg-I a^2 zg^2)]+ a (KKg+r3g^2)/(KKg-a^2 zg^2)(r2g^2+a^2 zg^2)Sin[\[Chi]z]))+(\[Delta]const[[1]]dVzgdEg+\[Delta]const[[2]]dVzgdLzg+\[Delta]const[[3]]dVzgdKg)/(2z1g^2*Cos[\[Chi]z]^2*Yzg^3)
 	]
@@ -3027,7 +3030,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 (*Full expression*)
 
 
-\[CapitalUpsilon]rsfunDH[a_,p_,e_,xg_,\[Delta]const_,prec_]:=Module[{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg},
+\[CapitalUpsilon]zsfunDH[a_,p_,e_,xg_,\[Delta]const_,prec_]:=Module[{\[CapitalUpsilon]rg,\[CapitalUpsilon]zg},
 	\[CapitalUpsilon]rg=\[CapitalUpsilon]rgfun[a,p,e,xg];
 	\[CapitalUpsilon]zg=\[CapitalUpsilon]zgfun[a,p,e,xg];
 
@@ -3830,7 +3833,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 	\[CapitalUpsilon]rg=\[CapitalUpsilon]rgfun[a,p,e,xg];
 	\[CapitalUpsilon]zg=\[CapitalUpsilon]zgfun[a,p,e,xg];
 	
-	(\[CapitalUpsilon]rg \[CapitalUpsilon]zg)/(2\[Pi])^2 NIntegrate[(\[ScriptCapitalY]1r[a,p,e,xg,\[Chi]r]+\[ScriptCapitalY]2r[a,p,e,xg,\[Chi]r])Vtrg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[ScriptCapitalY]3r[a,p,e,xg,\[Chi]r]Vtrg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]
+	(\[CapitalUpsilon]rg \[CapitalUpsilon]zg)/(2\[Pi])^2 NIntegrate[(\[ScriptCapitalY]1rFC[a,p,e,xg,\[Chi]r]+\[ScriptCapitalY]2r[a,p,e,xg,\[Chi]r])Vtrg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[ScriptCapitalY]3rFC[a,p,e,xg,\[Chi]r]Vtrg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]
 ]
 
 
@@ -3843,7 +3846,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 	zg=z1g Sin[\[Chi]z];
 	Vtzg=-a^2EEgfun[a,p,e,xg](1-zg^2);
 	
-	\[ScriptCapitalY]1z[a,p,e,xg,\[Chi]z]Vtzg
+	\[ScriptCapitalY]1zFC[a,p,e,xg,\[Chi]z]Vtzg
 ]
 
 
@@ -3901,7 +3904,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 	
 	If[a==0,
 		0,
-		\[CapitalUpsilon]zg /(2\[Pi]) (NIntegrate[\[CapitalUpsilon]tsz11fun[a,p,e,xg,\[Chi]z],{\[Chi]z,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[CapitalUpsilon]tsz12fun[a,p,e,xg,\[Chi]r],{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]tsz13fun[a,p,e,xg])
+		\[CapitalUpsilon]zg /(2\[Pi]) (NIntegrate[\[CapitalUpsilon]tsz11funFC[a,p,e,xg,\[Chi]z],{\[Chi]z,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[CapitalUpsilon]tsz12funFC[a,p,e,xg,\[Chi]r],{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]tsz13funFC[a,p,e,xg])
 	]
 ]
 
@@ -4073,7 +4076,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 		\[CapitalUpsilon]rg=\[CapitalUpsilon]rgfun[a,p,e,xg];
 		\[CapitalUpsilon]zg=\[CapitalUpsilon]zgfun[a,p,e,xg];
 	
-		(\[CapitalUpsilon]rg \[CapitalUpsilon]zg)/(2\[Pi])^2 NIntegrate[(\[ScriptCapitalY]1r[a,p,e,xg,\[Chi]r]+\[ScriptCapitalY]2r[a,p,e,xg,\[Chi]r])V\[Phi]rg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[ScriptCapitalY]3r[a,p,e,xg,\[Chi]r]V\[Phi]rg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]
+		(\[CapitalUpsilon]rg \[CapitalUpsilon]zg)/(2\[Pi])^2 NIntegrate[(\[ScriptCapitalY]1rFC[a,p,e,xg,\[Chi]r]+\[ScriptCapitalY]2r[a,p,e,xg,\[Chi]r])V\[Phi]rg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]+\[CapitalUpsilon]rg/(2\[Pi]) NIntegrate[\[ScriptCapitalY]3rFC[a,p,e,xg,\[Chi]r]V\[Phi]rg,{\[Chi]r,0,2\[Pi]},WorkingPrecision->prec]
 	]
 ]
 
@@ -4087,7 +4090,7 @@ z1savgFC[a_,p_,e_,xg_]:=Module[{r1g,r2g,z1g,EEg,Lzg,KKg,r3g,r4g,z2g,krg,\[Capita
 	zg=z1g Sin[\[Chi]z];
 	V\[Phi]zg=Lzgfun[a,p,e,xg] 1/(1-zg^2);
 	
-	\[ScriptCapitalY]1z[a,p,e,xg,\[Chi]z]V\[Phi]zg
+	\[ScriptCapitalY]1zFC[a,p,e,xg,\[Chi]z]V\[Phi]zg
 ]
 
 
@@ -4680,8 +4683,8 @@ freqdev\[Phi][a_,p_,e_,xg_]:=Module[{sgn,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg
 	dVzgdKg=1-zg^2;
 	
 	If[z1g==0,
-		fzaux2=-z2g Rrg/(Lzred rg^2);
-		fzaux0=RealSign[Lzg]((a^2(1-EEg^2)+a EEg Lzg)/Lzred^2-((a^2 (1-EEg^2)+Lzg^2) (Lzred^2+rg^2 ) )/(Lzred^2 rg^2 )) (a Tan[\[Chi]z]^2)/z2g+a RealSign[Lzg](( (a^2 (-1+EEg^2)-a EEg Lzg) rg^2+(Lzred^2+rg^2) z2g^2 )/(Lzred^2rg^2z2g Cos[\[Chi]z]^2))+RealSign[Lzg] (2 a (-2 a EEg+Lzg) \[Delta]const[[1]]+2 a EEg \[Delta]const[[2]]+\[Delta]const[[3]])/(2 z2g);
+		fzaux2=-z2g Rrg/(Abs[Lzred] rg^2);
+		fzaux0=RealSign[Lzg]((a^2(1-EEg^2)+a EEg Lzg)/Lzred^2-((a^2 (1-EEg^2)+Lzg^2) (Lzred^2+rg^2 ) )/(Lzred^2 rg^2 )) (a Tan[\[Chi]z]^2)/z2g+a RealSign[Lzg](( (a^2 (-1+EEg^2)-a EEg Lzg) rg^2+(Lzred^2+rg^2) z2g^2 )/(Lzred^2rg^2z2g Cos[\[Chi]z]^2))+(2 a (-2 a EEg+Lzg) \[Delta]const[[1]]+2 a EEg \[Delta]const[[2]]+\[Delta]const[[3]])/(2 z2g);
 	
 		1/Yzg (fzaux0+fzaux2)
 		,
@@ -5142,7 +5145,7 @@ dvspard\[Lambda]Fourier[wr_,wz_,coeff_]:=Module[{dimr,dimz},
 	zspar=z1spar Sin[\[Chi]z];
 	
 	If[z1g==0,
-		0,
+		0*(wr+wz),
 		zspar-dzgdwzfun[wz,a,p,e,xg,const]Re[\[Xi]zpar[wr,wz,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,coeff]]
 	]
 ]
@@ -5181,7 +5184,7 @@ dvspard\[Lambda]Fourier[wr_,wz_,coeff_]:=Module[{dimr,dimz},
 	zspar=z1spar Sin[\[Chi]z];
 	
 	If[z1g==0,
-		0,
+		0*(wr+wz),
 		zspar- dzgdwzfun[wz,a,p,e,xg,const]Re[\[Xi]zpar[wr,wz,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,coeff]]
 	]
 ]
@@ -5295,7 +5298,7 @@ dzsparDHd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,\[Delta]const_,coeff_]:=Module
 	dVzgdKg=1-zg^2;
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/(z1g Cos[\[Chi]z]Yzg) ((1-zg^2) \[ScriptCapitalS]12zfun[wr,wz,a,p,e,xg,const]-a (1-zg^2) RealSign[Lzg-a EEg]+(1-zg^2)Sqrt[KKg]a Zzg/(KKg-a^2zg^2)+1/2 dVzgdzg zspar+1/2 (\[Delta]const[[1]]dVzgdEg +\[Delta]const[[2]]dVzgdLzg+\[Delta]const[[3]]dVzgdKg))- dzgdwzfun[wz,a,p,e,xg,const]/(2z1g Cos[\[Chi]z]Yzg) Re[\[Xi]zpar[wr,wz,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,coeff]]dVzgdzg
 	]
@@ -5352,7 +5355,7 @@ dzsparFCd\[Lambda]fun[wr_,wz_,a_,p_,e_,xg_,const_,coeff_]:=Module[{EEg,Lzg,KKg,z
 	dVzgdzg=-2 zg (KKg+a^2 (1-2 zg^2))-2 Zzg 2 a EEg zg;
 	
 	If[z1g==0,
-		0
+		0*(wr+wz)
 		,
 		1/(z1g Cos[\[Chi]z]Yzg) ((1-zg^2)\[ScriptCapitalS]12zfun[wr,wz,a,p,e,xg,const]-a(1-zg^2)RealSign[Lzg-a EEg]+(1-zg^2)Sqrt[KKg]a Zzg/(KKg-a^2zg^2)+1/2 dVzgdzg zspar)-dzgdwzfun[wz,a,p,e,xg,const]/(2z1g Cos[\[Chi]z]Yzg) Re[\[Xi]zpar[wr,wz,\[CapitalUpsilon]rg,\[CapitalUpsilon]zg,coeff]]dVzgdzg
 	]
@@ -5391,7 +5394,7 @@ drsparFFd\[Lambda]funeq[wr_,a_,p_,e_,x_,{\[Delta]r1_,\[Delta]r2_},coeff_]:=Modul
 	dVrgdLzg=-2a*Rrg;
 	dVrgdKg=-\[CapitalDelta]rg;
 
-	1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg)(\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))-(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
+	-1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg)(\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))+(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
 ]
 
 
@@ -5425,7 +5428,7 @@ drsparFEd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeff_]:=Module[{EEg,Lzg,KKg,\[Delta]EE,
 	dVrgdLzg=-2a*Rrg;
 	dVrgdKg=-\[CapitalDelta]rg;
 
-	1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) (\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))-(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
+	-1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) (\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))+(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
 ]
 
 
@@ -5459,7 +5462,7 @@ drsparRd\[Lambda]funeq[wr_,a_,p_,e_,x_,coeff_]:=Module[{EEg,Lzg,KKg,\[Delta]EE,\
 	dVrgdLzg=-2a*Rrg;
 	dVrgdKg=-\[CapitalDelta]rg;
 
-	1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) (\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))-(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
+	-1/(Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) (\[CapitalDelta]rg^2*\[ScriptCapitalS]12rICr1gfuneq[wr,a,p,e,x]+a \[CapitalDelta]rg RealSign[Lzg-a EEg]+\[CapitalDelta]rg Sqrt[KKg] Rrg/(KKg+rg^2)+1/2 rspar dVrgdrg+1/2 (\[Delta]EE dVrgdEg +\[Delta]Lz dVrgdLzg+\[Delta]KK dVrgdKg))+(drgdwrICr1gfuneq[wr,a,p,e,x]dVrgdrg)/(2Sign[\[Pi]-Mod[wr,2 \[Pi]]]Sqrt[(r1g-rg)(rg-r2g)]Yrg) Re[\[Xi]rpareq[wr,coeff]]
 ]
 
 
@@ -6684,7 +6687,11 @@ KerrSpinOrbitCorrectionFCPar[a_, p_, e_, x_, nmax_?(IntegerQ[#] && # > 0&), kmax
 	\[Chi]z=\[Chi]zfun[wz,a,p,e,xg,const];
 	z1savgsub=z1savgFC[a,p,e,xg];
 	
-	- z1g*Cos[\[Chi]z]z1savgsub d\[Chi]zdz1gfun[wz,a,p,e,xg,const]+(\[Delta]const[[1]]dzgdEgfun[wz,a,p,e,xg,const]+\[Delta]const[[2]]dzgdLzgfun[wz,a,p,e,xg,const])-Sin[\[Chi]z]z1savgsub
+	(* z1savgsub and the derivatives of zg with respect to the constants of motion vanish for equatorial orbits and for a=0, while d\[Chi]zdz1gfun is 0/0 *)
+	If[(z1g==0||a==0),
+		0*wz,
+		- z1g*Cos[\[Chi]z]z1savgsub d\[Chi]zdz1gfun[wz,a,p,e,xg,const]+(\[Delta]const[[1]]dzgdEgfun[wz,a,p,e,xg,const]+\[Delta]const[[2]]dzgdLzgfun[wz,a,p,e,xg,const])-Sin[\[Chi]z]z1savgsub
+	]
 ]
 
 
@@ -6729,7 +6736,10 @@ dzsd\[Lambda]FCmapDHfun[wz_,a_,p_,e_,xg_,const_,\[Delta]const_]:=Module[{EEg,Lzg
 	dVzgdLzg=-2Zzg;
 	dVzgdKg=1-zg^2;
 	
-	1/(2z1g*Cos[\[Chi]z]Yzg)(\[Eta]zfun[wz,a,p,e,xg,const,\[Delta]const]dVzgdzg+\[Delta]const[[1]]dVzgdEg+\[Delta]const[[2]]dVzgdLzg+\[Delta]const[[3]]dVzgdKg)
+	If[z1g==0,
+		0*wz,
+		1/(2z1g*Cos[\[Chi]z]Yzg)(\[Eta]zfun[wz,a,p,e,xg,const,\[Delta]const]dVzgdzg+\[Delta]const[[1]]dVzgdEg+\[Delta]const[[2]]dVzgdLzg+\[Delta]const[[3]]dVzgdKg)
+	]
 ]
 
 
